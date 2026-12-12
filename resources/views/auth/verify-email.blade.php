@@ -58,7 +58,7 @@
                 </div>
             </form>
 
-            <form method="POST" action="{{ route('register.verify.resend') }}" class="mt-4">
+            <form method="POST" action="{{ route('register.verify.resend') }}" class="mt-4" data-ajax-form>
                 @csrf
                 <button type="submit" class="w-full text-center text-sm text-ink-500 hover:text-gold-600 dark:text-ink-400">
                     Didn't get a code? <span class="font-semibold text-gold-600">Resend</span>
