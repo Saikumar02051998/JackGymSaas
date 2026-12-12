@@ -3,10 +3,11 @@
 use App\Http\Middleware\CheckPermission;
 use App\Http\Middleware\ConvertRedirectToJson;
 use App\Http\Middleware\EnsureClient;
-use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureGymTenancy;
+use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureSaasOwner;
 use App\Http\Middleware\SetGymContext;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -43,7 +44,7 @@ return Application::configure(basePath: dirname(__DIR__))
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (\Illuminate\Auth\AuthenticationException $e, Request $request) {
+        $exceptions->render(function (AuthenticationException $e, Request $request) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => $e->getMessage()], 401);
             }

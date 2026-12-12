@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Client;
 use App\Models\ClientHealthProfile;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -94,7 +95,7 @@ class ClientService
                 ]);
             }
 
-            $clientRole = \App\Models\Role::where('slug', 'client')->first();
+            $clientRole = Role::where('slug', 'client')->first();
             if ($clientRole) {
                 $client->user->roles()->attach($clientRole->id);
             }
@@ -165,7 +166,7 @@ class ClientService
         $prefix = 'JG';
 
         $last = Client::withTrashed()
-            ->where('member_id', 'like', $prefix . '%')
+            ->where('member_id', 'like', $prefix.'%')
             ->orderByDesc('member_id')
             ->value('member_id');
 
@@ -173,7 +174,7 @@ class ClientService
 
         do {
             $max++;
-            $memberId = $prefix . str_pad((string) $max, 5, '0', STR_PAD_LEFT);
+            $memberId = $prefix.str_pad((string) $max, 5, '0', STR_PAD_LEFT);
         } while (Client::withTrashed()->where('member_id', $memberId)->exists());
 
         return $memberId;

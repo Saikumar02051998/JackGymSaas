@@ -37,7 +37,7 @@ class PlanController extends Controller
             'status' => ['required', 'in:active,inactive'],
         ]);
 
-        $data['slug'] = Str::slug($data['name']) . '-' . Str::lower(Str::random(4));
+        $data['slug'] = Str::slug($data['name']).'-'.Str::lower(Str::random(4));
 
         SubscriptionPlan::create($data);
 
@@ -78,6 +78,6 @@ class PlanController extends Controller
 
         $plan->update(['status' => $plan->status === 'active' ? 'inactive' : 'active']);
 
-        return back()->with('success', 'Subscription plan ' . ($plan->status === 'active' ? 'activated' : 'deactivated') . '.');
+        return back()->with('success', 'Subscription plan '.($plan->status === 'active' ? 'activated' : 'deactivated').'.');
     }
 }

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
-use App\Models\Appointment;
 
 class DashboardController extends Controller
 {

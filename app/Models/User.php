@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 
 class User extends Authenticatable
 {
@@ -20,7 +21,7 @@ class User extends Authenticatable
         'remember_token',
     ];
 
-    protected ?\Illuminate\Support\Collection $cachedRoleSlugs = null;
+    protected ?Collection $cachedRoleSlugs = null;
 
     protected ?array $cachedPermissionSlugs = null;
 
@@ -68,7 +69,7 @@ class User extends Authenticatable
         return $this->hasMany(SupportTicket::class);
     }
 
-    protected function roleSlugs(): \Illuminate\Support\Collection
+    protected function roleSlugs(): Collection
     {
         if ($this->cachedRoleSlugs === null) {
             $this->cachedRoleSlugs = $this->roles()->pluck('slug');

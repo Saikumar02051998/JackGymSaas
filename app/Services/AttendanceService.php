@@ -6,7 +6,6 @@ use App\Models\Attendance;
 use App\Models\Client;
 use App\Models\StaffAttendance;
 use App\Models\StaffProfile;
-use Illuminate\Support\Facades\DB;
 
 class AttendanceService
 {

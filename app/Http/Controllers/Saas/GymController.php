@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Saas;
 
 use App\Http\Controllers\Controller;
 use App\Models\Gym;
+use App\Services\GymService;
 use Illuminate\Http\Request;
 
 class GymController extends Controller
@@ -92,7 +93,7 @@ class GymController extends Controller
         $gym->save();
 
         if (in_array($data['subscription_status'], ['trial', 'active'], true) && ! $gym->subscription_expires_at) {
-            $gym->subscription_expires_at = now()->addDays((int) saas_setting('trial_days', \App\Services\GymService::TRIAL_DAYS));
+            $gym->subscription_expires_at = now()->addDays((int) saas_setting('trial_days', GymService::TRIAL_DAYS));
             $gym->save();
         }
 

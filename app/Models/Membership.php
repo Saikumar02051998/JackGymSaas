@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -50,6 +51,6 @@ class Membership extends Model
 
     public function getDaysRemainingAttribute(): int
     {
-        return (int) \Carbon\Carbon::parse($this->end_date)->diffInDays(now()->toDateString(), false);
+        return (int) Carbon::parse($this->end_date)->diffInDays(now()->toDateString(), false);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Announcement;
+use App\Models\User;
 use App\Services\NotificationService;
 use Illuminate\Http\Request;
 
@@ -82,16 +83,16 @@ class AnnouncementController extends Controller
     private function notifyAudience(Announcement $announcement): void
     {
         $users = match ($announcement->audience) {
-            'clients' => \App\Models\User::where('gym_id', $announcement->gym_id)
+            'clients' => User::where('gym_id', $announcement->gym_id)
                 ->whereHas('roles', fn ($q) => $q->where('slug', 'client'))->get(),
-            'staff' => \App\Models\User::where('gym_id', $announcement->gym_id)
+            'staff' => User::where('gym_id', $announcement->gym_id)
                 ->whereHas('roles', fn ($q) => $q->where('slug', '!=', 'client'))->get(),
-            'coaches' => \App\Models\User::where('gym_id', $announcement->gym_id)
+            'coaches' => User::where('gym_id', $announcement->gym_id)
                 ->whereHas('roles', fn ($q) => $q->where('slug', 'coach'))->get(),
-            'role' => \App\Models\User::where('gym_id', $announcement->gym_id)
+            'role' => User::where('gym_id', $announcement->gym_id)
                 ->whereHas('roles', fn ($q) => $q->where('id', $announcement->role_id))->get(),
             'client' => $announcement->client?->user ? collect([$announcement->client->user]) : collect(),
-            default => \App\Models\User::where('gym_id', $announcement->gym_id)->get(),
+            default => User::where('gym_id', $announcement->gym_id)->get(),
         };
 
         foreach ($users as $user) {

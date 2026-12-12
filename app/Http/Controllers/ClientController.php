@@ -3,9 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Client;
-use App\Models\ClientHealthProfile;
+use App\Models\MembershipPlan;
+use App\Models\Payment;
+use App\Models\Role;
 use App\Models\StaffProfile;
+use App\Models\Trial;
 use App\Services\ClientService;
+use App\Services\MembershipService;
+use App\Services\PaymentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -129,7 +134,7 @@ class ClientController extends Controller
         $client = $this->clients->create($data, current_gym()->id, $data['assigned_trainer_id'] ?? null);
 
         if ($request->boolean('start_trial')) {
-            \App\Models\Trial::create([
+            Trial::create([
                 'gym_id' => current_gym()->id,
                 'client_id' => $client->id,
                 'trial_start' => now()->toDateString(),
@@ -137,18 +142,18 @@ class ClientController extends Controller
                 'status' => 'active',
             ]);
 
-            app(\App\Services\MembershipService::class)->createTrial($client, (int) ($request->input('trial_days', 7)));
+            app(MembershipService::class)->createTrial($client, (int) ($request->input('trial_days', 7)));
         }
 
         if ($request->has('create_membership') && $request->boolean('create_membership')) {
-            $plan = \App\Models\MembershipPlan::findOrFail($request->input('plan_id'));
-            app(\App\Services\MembershipService::class)->create($client, $plan);
+            $plan = MembershipPlan::findOrFail($request->input('plan_id'));
+            app(MembershipService::class)->create($client, $plan);
 
             if ($request->filled('amount')) {
-                app(\App\Services\PaymentService::class)->completePayment(
-                    \App\Models\Payment::create([
+                app(PaymentService::class)->completePayment(
+                    Payment::create([
                         'gym_id' => current_gym()->id,
-                        'payment_no' => next_sequence(\App\Models\Payment::class, 'payment_no', 'PAY-'),
+                        'payment_no' => next_sequence(Payment::class, 'payment_no', 'PAY-'),
                         'client_id' => $client->id,
                         'plan_id' => $plan->id,
                         'amount' => $plan->price,
@@ -261,7 +266,7 @@ class ClientController extends Controller
             $user = $client->user;
 
             if ($user) {
-                $user->roles()->detach(\App\Models\Role::where('slug', 'client')->value('id'));
+                $user->roles()->detach(Role::where('slug', 'client')->value('id'));
                 $user->update(['email' => null]);
                 $user->delete();
             }
@@ -345,7 +350,7 @@ class ClientController extends Controller
 
         $clients = $query->get();
 
-        $filename = 'clients-' . now()->format('Y-m-d') . '.csv';
+        $filename = 'clients-'.now()->format('Y-m-d').'.csv';
 
         return response()->streamDownload(function () use ($clients) {
             $handle = fopen('php://output', 'w');

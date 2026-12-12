@@ -53,7 +53,7 @@ class ReportController extends Controller
         $from = $request->input('from');
         $to = $request->input('to');
 
-        $filename = $type . '-report-' . now()->format('Y-m-d') . '.csv';
+        $filename = $type.'-report-'.now()->format('Y-m-d').'.csv';
 
         return response()->streamDownload(function () use ($type, $from, $to) {
             $handle = fopen('php://output', 'w');

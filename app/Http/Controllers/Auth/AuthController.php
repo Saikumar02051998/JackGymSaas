@@ -118,7 +118,7 @@ class AuthController extends Controller
         audit_log('auth.verify_email', 'auth', $user->id, "Email verified ({$user->email})");
 
         return redirect()->intended($user->homeRoute())
-            ->with('success', 'Your email has been verified. Welcome to ' . ($user->gym?->name ?? 'Jack Gym') . '!');
+            ->with('success', 'Your email has been verified. Welcome to '.($user->gym?->name ?? 'Jack Gym').'!');
     }
 
     public function resendVerification(Request $request)
@@ -149,7 +149,7 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $key = 'login:' . Str::lower($request->input('email')) . '|' . $request->ip();
+        $key = 'login:'.Str::lower($request->input('email')).'|'.$request->ip();
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
             $seconds = RateLimiter::availableIn($key);

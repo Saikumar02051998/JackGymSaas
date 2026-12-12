@@ -4,8 +4,9 @@ namespace Database\Seeders;
 
 use App\Models\Attendance;
 use App\Models\Client;
-use App\Models\ClientHealthProfile;
 use App\Models\Expense;
+use App\Models\ExpenseCategory;
+use App\Models\Gym;
 use App\Models\Lead;
 use App\Models\Membership;
 use App\Models\MembershipPlan;
@@ -13,7 +14,6 @@ use App\Models\Payment;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class DemoDataSeeder extends Seeder
 {
@@ -23,7 +23,7 @@ class DemoDataSeeder extends Seeder
             return;
         }
 
-        $gym = \App\Models\Gym::where('slug', 'jack-gym')->first() ?? \App\Models\Gym::first();
+        $gym = Gym::where('slug', 'jack-gym')->first() ?? Gym::first();
         $plans = MembershipPlan::where('gym_id', $gym?->id)->get();
         $clientRole = Role::where('slug', 'client')->first();
 
@@ -63,12 +63,12 @@ class DemoDataSeeder extends Seeder
                 ['user_id' => $user->id],
                 [
                     'gym_id' => $gym?->id,
-                    'member_id' => 'JG' . str_pad((string) (20 + $index), 5, '0', STR_PAD_LEFT),
+                    'member_id' => 'JG'.str_pad((string) (20 + $index), 5, '0', STR_PAD_LEFT),
                     'joining_date' => now()->subMonths(rand(1, 10))->toDateString(),
                     'gender' => $data['gender'],
                     'phone' => $data['phone'],
                     'status' => 'active',
-                    'referral_code' => 'REF' . strtoupper(substr(md5($data['email']), 0, 6)),
+                    'referral_code' => 'REF'.strtoupper(substr(md5($data['email']), 0, 6)),
                 ]
             );
 
@@ -90,7 +90,7 @@ class DemoDataSeeder extends Seeder
                 ['client_id' => $client->id, 'plan_id' => $plan->id],
                 [
                     'gym_id' => $gym?->id,
-                    'membership_no' => 'MS-' . str_pad((string) (100 + $index), 6, '0', STR_PAD_LEFT),
+                    'membership_no' => 'MS-'.str_pad((string) (100 + $index), 6, '0', STR_PAD_LEFT),
                     'start_date' => $start->toDateString(),
                     'end_date' => $end->toDateString(),
                     'status' => $end->isPast() ? 'expired' : 'active',
@@ -126,8 +126,8 @@ class DemoDataSeeder extends Seeder
                     ['client_id' => $client->id, 'attendance_date' => $date->toDateString()],
                     [
                         'gym_id' => $gym?->id,
-                        'check_in' => '06:' . str_pad((string) rand(0, 59), 2, '0', STR_PAD_LEFT),
-                        'check_out' => '07:' . str_pad((string) rand(0, 59), 2, '0', STR_PAD_LEFT),
+                        'check_in' => '06:'.str_pad((string) rand(0, 59), 2, '0', STR_PAD_LEFT),
+                        'check_out' => '07:'.str_pad((string) rand(0, 59), 2, '0', STR_PAD_LEFT),
                         'duration_minutes' => rand(45, 120),
                         'status' => 'present',
                         'marked_by' => 1,
@@ -139,7 +139,7 @@ class DemoDataSeeder extends Seeder
             if (! $client->payments()->exists()) {
                 Payment::create([
                     'gym_id' => $gym?->id,
-                    'payment_no' => 'PAY-' . str_pad((string) (500 + $index), 6, '0', STR_PAD_LEFT),
+                    'payment_no' => 'PAY-'.str_pad((string) (500 + $index), 6, '0', STR_PAD_LEFT),
                     'client_id' => $client->id,
                     'membership_id' => $membership->id,
                     'plan_id' => $plan->id,
@@ -170,7 +170,7 @@ class DemoDataSeeder extends Seeder
             );
         }
 
-        $categories = \App\Models\ExpenseCategory::where('gym_id', $gym?->id)->get();
+        $categories = ExpenseCategory::where('gym_id', $gym?->id)->get();
 
         if ($categories->isNotEmpty()) {
             foreach (range(0, 8) as $i) {

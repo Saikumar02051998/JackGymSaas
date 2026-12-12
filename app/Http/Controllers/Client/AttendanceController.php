@@ -50,7 +50,7 @@ class AttendanceController extends Controller
             return back()->with('error', $result['message']);
         }
 
-        return back()->with('success', 'Checked in at ' . now()->format('h:i A') . '.');
+        return back()->with('success', 'Checked in at '.now()->format('h:i A').'.');
     }
 
     public function checkOut()
@@ -64,6 +64,6 @@ class AttendanceController extends Controller
             return back()->with('error', $result['message']);
         }
 
-        return back()->with('success', 'Checked out at ' . now()->format('h:i A') . '.');
+        return back()->with('success', 'Checked out at '.now()->format('h:i A').'.');
     }
 }

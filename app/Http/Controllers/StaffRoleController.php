@@ -115,7 +115,7 @@ class StaffRoleController extends Controller
 
     protected function guardEditable(Role $role): void
     {
-        abort_if(in_array($role->slug, ['owner', 'saas_owner'], true), 403, 'The ' . $role->name . ' role cannot be edited.');
+        abort_if(in_array($role->slug, ['owner', 'saas_owner'], true), 403, 'The '.$role->name.' role cannot be edited.');
 
         abort_if($role->gym_id !== null && $role->gym_id !== current_gym()?->id, 403, 'This role does not belong to your gym.');
     }

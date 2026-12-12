@@ -110,7 +110,7 @@ class GymService
             ExpenseCategory::create([
                 'gym_id' => $gym->id,
                 'name' => $category,
-                'description' => $category . ' expenses',
+                'description' => $category.' expenses',
             ]);
         }
     }
@@ -122,7 +122,7 @@ class GymService
         $i = 2;
 
         while (Gym::withTrashed()->where('slug', $slug)->exists()) {
-            $slug = $base . '-' . $i++;
+            $slug = $base.'-'.$i++;
         }
 
         return $slug;

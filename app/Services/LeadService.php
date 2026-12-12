@@ -2,11 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\Client;
-use App\Models\Followup;
 use App\Models\Lead;
-use App\Models\Membership;
-use App\Services\MembershipService;
+use App\Models\LeadFollowup;
 use App\Models\Trial;
 use Illuminate\Support\Facades\DB;
 
@@ -91,7 +88,7 @@ class LeadService
         });
     }
 
-    public function createFollowup(Lead $lead, array $data): \App\Models\LeadFollowup
+    public function createFollowup(Lead $lead, array $data): LeadFollowup
     {
         $followup = $lead->followups()->create([
             'follow_up_date' => $data['follow_up_date'],

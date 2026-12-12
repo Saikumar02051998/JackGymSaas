@@ -165,7 +165,7 @@ class RolesAndPermissionsSeeder extends Seeder
         foreach ($roles as $slug => $config) {
             $role = Role::firstOrCreate(
                 ['slug' => $slug, 'gym_id' => null],
-                ['name' => $config['name'], 'is_system' => true, 'description' => ucfirst($config['name']) . ' role']
+                ['name' => $config['name'], 'is_system' => true, 'description' => ucfirst($config['name']).' role']
             );
 
             $permissionIds = array_map(fn ($permSlug) => $permissionMap[$permSlug]->id, $config['permissions']);

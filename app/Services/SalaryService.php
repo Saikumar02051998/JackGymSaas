@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Salary;
-use App\Models\StaffLeave;
 use App\Models\StaffProfile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;

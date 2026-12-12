@@ -28,7 +28,7 @@ class SaasFeatureSmokeTest extends TestCase
     {
         $gym = Gym::create([
             'name' => 'Owner Gym',
-            'slug' => 'owner-gym-' . uniqid(),
+            'slug' => 'owner-gym-'.uniqid(),
             'email' => 'owner-gym@jackgym.test',
             'currency' => 'INR',
             'currency_symbol' => '₹',
@@ -43,7 +43,7 @@ class SaasFeatureSmokeTest extends TestCase
         $user = User::create([
             'gym_id' => $gym->id,
             'name' => 'Owner',
-            'email' => 'owner-' . uniqid() . '@jackgym.test',
+            'email' => 'owner-'.uniqid().'@jackgym.test',
             'password' => 'secret123',
             'status' => 'active',
         ]);
@@ -146,7 +146,7 @@ class SaasFeatureSmokeTest extends TestCase
     {
         $gym = Gym::create([
             'name' => 'Client Gym',
-            'slug' => 'client-gym-' . uniqid(),
+            'slug' => 'client-gym-'.uniqid(),
             'status' => 'active',
             'subscription_status' => 'active',
             'subscription_expires_at' => now()->addMonth(),
@@ -155,7 +155,7 @@ class SaasFeatureSmokeTest extends TestCase
         $client = User::create([
             'gym_id' => $gym->id,
             'name' => 'Client',
-            'email' => 'client-' . uniqid() . '@jackgym.test',
+            'email' => 'client-'.uniqid().'@jackgym.test',
             'password' => 'secret123',
             'status' => 'active',
         ]);
@@ -168,7 +168,7 @@ class SaasFeatureSmokeTest extends TestCase
     {
         $gym = Gym::create([
             'name' => 'Client Gym',
-            'slug' => 'client-gym-' . uniqid(),
+            'slug' => 'client-gym-'.uniqid(),
             'status' => 'active',
             'subscription_status' => 'expired',
             'subscription_expires_at' => now()->subDay(),
@@ -177,7 +177,7 @@ class SaasFeatureSmokeTest extends TestCase
         $client = User::create([
             'gym_id' => $gym->id,
             'name' => 'Client',
-            'email' => 'client-' . uniqid() . '@jackgym.test',
+            'email' => 'client-'.uniqid().'@jackgym.test',
             'password' => 'secret123',
             'status' => 'active',
         ]);

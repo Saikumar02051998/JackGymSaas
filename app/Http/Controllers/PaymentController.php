@@ -151,7 +151,7 @@ class PaymentController extends Controller
             $result = $this->payments->createRazorpayOrder($payment);
 
             if (! $result['success']) {
-                return back()->withErrors(['payment' => 'Could not create Razorpay order: ' . $result['message']]);
+                return back()->withErrors(['payment' => 'Could not create Razorpay order: '.$result['message']]);
             }
 
             return view('payments.checkout', [
@@ -205,7 +205,7 @@ class PaymentController extends Controller
         abort_unless(auth()->user()->hasPermission('payments.refund'), 403);
 
         $data = $request->validate([
-            'amount' => ['nullable', 'numeric', 'min:0.01', 'max:' . $payment->final_amount],
+            'amount' => ['nullable', 'numeric', 'min:0.01', 'max:'.$payment->final_amount],
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
 
@@ -227,7 +227,7 @@ class PaymentController extends Controller
             ->when($request->filled('to'), fn ($q) => $q->whereDate('payment_date', '<=', $request->input('to')))
             ->get();
 
-        $filename = 'payments-' . now()->format('Y-m-d') . '.csv';
+        $filename = 'payments-'.now()->format('Y-m-d').'.csv';
 
         return response()->streamDownload(function () use ($payments) {
             $handle = fopen('php://output', 'w');

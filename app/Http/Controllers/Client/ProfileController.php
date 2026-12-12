@@ -46,7 +46,7 @@ class ProfileController extends Controller
             'emergency_phone' => $data['emergency_phone'] ?? $client->emergency_phone,
         ]);
 
-        audit_log('client.profile_updated', 'clients', $client->id, "Client updated own profile");
+        audit_log('client.profile_updated', 'clients', $client->id, 'Client updated own profile');
 
         return back()->with('success', 'Profile updated.');
     }

@@ -89,7 +89,7 @@ class SettingController extends Controller
 
         foreach ($data as $key => $value) {
             if ($value !== null) {
-                $gym->settings()->updateOrCreate(['key' => 'razorpay_' . $key], ['value' => $value]);
+                $gym->settings()->updateOrCreate(['key' => 'razorpay_'.$key], ['value' => $value]);
             }
         }
 

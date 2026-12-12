@@ -2,13 +2,15 @@
 
 namespace App\Services;
 
-use Razorpay\Api\Api;
 use Illuminate\Support\Facades\Log;
+use Razorpay\Api\Api;
 
 class RazorpayService
 {
     protected ?Api $api = null;
+
     protected string $keyId = '';
+
     protected string $webhookSecret = '';
 
     public function __construct(

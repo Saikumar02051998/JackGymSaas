@@ -4,8 +4,8 @@ namespace App\Services;
 
 use App\Models\Client;
 use App\Models\Membership;
-use App\Models\MembershipHistory;
 use App\Models\MembershipPlan;
+use App\Models\Trial;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -267,7 +267,7 @@ class MembershipService
 
     public function markTrialExpired(): int
     {
-        return \App\Models\Trial::where('status', 'active')
+        return Trial::where('status', 'active')
             ->where('trial_end', '<', now()->toDateString())
             ->update(['status' => 'expired']);
     }

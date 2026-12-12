@@ -17,7 +17,7 @@ class ExpenseCategorySeeder extends Seeder
         foreach ($categories as $category) {
             ExpenseCategory::firstOrCreate(
                 ['gym_id' => $gym?->id, 'name' => $category],
-                ['description' => $category . ' expenses']
+                ['description' => $category.' expenses']
             );
         }
     }

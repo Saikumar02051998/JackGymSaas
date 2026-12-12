@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\StaffLeave;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class LeaveController extends Controller
@@ -86,10 +87,10 @@ class LeaveController extends Controller
 
         $halfDay = (bool) ($data['is_half_day'] ?? false);
 
-        $start = \Carbon\Carbon::parse($data['start_date']);
+        $start = Carbon::parse($data['start_date']);
         $end = $halfDay
             ? $start->copy()
-            : \Carbon\Carbon::parse($data['end_date'] ?? $data['start_date']);
+            : Carbon::parse($data['end_date'] ?? $data['start_date']);
         $days = $halfDay ? 0.5 : ($start->diffInDays($end) + 1);
 
         StaffLeave::create([

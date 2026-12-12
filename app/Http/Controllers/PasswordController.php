@@ -130,7 +130,7 @@ class PasswordController extends Controller
 
         $request->session()->forget('password_reset_email');
 
-        audit_log('auth.password_reset', 'auth', $user->id, 'Password reset for ' . $user->email);
+        audit_log('auth.password_reset', 'auth', $user->id, 'Password reset for '.$user->email);
 
         return redirect()->route('login')->with('success', 'Password reset successfully. Please login.');
     }

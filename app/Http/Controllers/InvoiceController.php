@@ -66,8 +66,8 @@ class InvoiceController extends Controller
 
         $this->notifications->toUser(
             $client->user,
-            'Invoice ' . $invoice->invoice_no,
-            "Your invoice of " . money($invoice->grand_total) . " is available.",
+            'Invoice '.$invoice->invoice_no,
+            'Your invoice of '.money($invoice->grand_total).' is available.',
             'info',
             route('client.invoices.show', $invoice)
         );

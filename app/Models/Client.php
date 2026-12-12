@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -127,6 +128,6 @@ class Client extends Model
     {
         $last = $this->attendance()->latest('attendance_date')->first();
 
-        return $last ? (int) \Carbon\Carbon::parse($last->attendance_date)->diffInDays(now()) : null;
+        return $last ? (int) Carbon::parse($last->attendance_date)->diffInDays(now()) : null;
     }
 }

@@ -63,7 +63,7 @@ class AttendanceController extends Controller
             return back()->withErrors(['client' => $result['message']]);
         }
 
-        return back()->with('success', 'Checked in: ' . $client->display_name);
+        return back()->with('success', 'Checked in: '.$client->display_name);
     }
 
     public function checkOut(Request $request)
@@ -82,7 +82,7 @@ class AttendanceController extends Controller
             return back()->withErrors(['client' => $result['message']]);
         }
 
-        return back()->with('success', 'Checked out: ' . $client->display_name);
+        return back()->with('success', 'Checked out: '.$client->display_name);
     }
 
     public function checkoutAll()

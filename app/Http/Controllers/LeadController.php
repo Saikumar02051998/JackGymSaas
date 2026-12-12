@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Lead;
 use App\Models\MembershipPlan;
 use App\Models\StaffProfile;
+use App\Models\Trial;
+use App\Models\User;
 use App\Services\LeadService;
 use Illuminate\Http\Request;
 
@@ -58,7 +60,7 @@ class LeadController extends Controller
     {
         $gymId = current_gym()?->id;
 
-        $trials = \App\Models\Trial::with(['client.user', 'lead', 'assignedTrainer.user'])
+        $trials = Trial::with(['client.user', 'lead', 'assignedTrainer.user'])
             ->where('gym_id', $gymId)
             ->when($request->filled('status') && $request->input('status') !== 'all', fn ($q) => $q->where('status', $request->input('status')))
             ->orderByDesc('trial_end')
@@ -112,7 +114,7 @@ class LeadController extends Controller
     {
         $lead->load(['interestedPlan', 'assignedTo', 'followups.creator']);
 
-        $staff = \App\Models\User::with('roles')
+        $staff = User::with('roles')
             ->where('gym_id', current_gym()?->id)
             ->whereHas('roles', fn ($q) => $q->where('slug', '!=', 'client'))
             ->orderBy('name')

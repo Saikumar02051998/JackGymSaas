@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\MessageBag;
 use Symfony\Component\HttpFoundation\Response;
 
 class ConvertRedirectToJson
@@ -33,7 +34,7 @@ class ConvertRedirectToJson
 
             $bag = method_exists($errors, 'getMessages')
                 ? $errors->getMessages()
-                : ($errors instanceof \Illuminate\Support\MessageBag ? $errors->toArray() : []);
+                : ($errors instanceof MessageBag ? $errors->toArray() : []);
 
             $flat = [];
             foreach ($bag as $field => $messages) {

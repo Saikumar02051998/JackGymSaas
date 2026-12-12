@@ -4,12 +4,9 @@ namespace App\Services;
 
 use App\Models\Client;
 use App\Models\Invoice;
-use App\Models\InvoiceItem;
 use App\Models\Membership;
-use App\Models\MembershipPlan;
 use App\Models\Payment;
 use App\Models\PaymentGatewayLog;
-use App\Models\PaymentTransaction;
 use App\Notifications\InAppNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -238,7 +235,7 @@ class PaymentService
             if ($user) {
                 $user->notify(new InAppNotification(
                     'Payment successful',
-                    "Payment {$payment->payment_no} of " . money($payment->final_amount) . " received. Invoice {$invoice->invoice_no} generated.",
+                    "Payment {$payment->payment_no} of ".money($payment->final_amount)." received. Invoice {$invoice->invoice_no} generated.",
                     'success',
                     route('client.invoices.show', $invoice)
                 ));
@@ -282,7 +279,7 @@ class PaymentService
             $isFull = $refundAmount >= $payment->final_amount;
             $payment->update([
                 'status' => $isFull ? 'refunded' : 'partially_refunded',
-                'notes' => ($payment->notes ? $payment->notes . "\n" : '') . 'Refund: ' . money($refundAmount) . ' - ' . $notes,
+                'notes' => ($payment->notes ? $payment->notes."\n" : '').'Refund: '.money($refundAmount).' - '.$notes,
             ]);
 
             $payment->transactions()->create([
@@ -297,7 +294,7 @@ class PaymentService
                 $payment->invoice->update(['status' => $isFull ? 'refunded' : 'issued']);
             }
 
-            audit_log('payment.refunded', 'payments', $payment->id, "Payment {$payment->payment_no} refunded " . money($refundAmount));
+            audit_log('payment.refunded', 'payments', $payment->id, "Payment {$payment->payment_no} refunded ".money($refundAmount));
 
             return ['success' => true, 'payment' => $payment];
         });
@@ -309,7 +306,7 @@ class PaymentService
 
         $invoice = Invoice::create([
             'gym_id' => $payment->gym_id,
-            'invoice_no' => $prefix . '-' . str_pad((string) ((int) Invoice::max('id') + 1), 6, '0', STR_PAD_LEFT),
+            'invoice_no' => $prefix.'-'.str_pad((string) ((int) Invoice::max('id') + 1), 6, '0', STR_PAD_LEFT),
             'client_id' => $payment->client_id,
             'membership_id' => $payment->membership_id,
             'payment_id' => $payment->id,
@@ -321,7 +318,7 @@ class PaymentService
             'invoice_date' => now()->toDateString(),
             'due_date' => now()->addDays(7)->toDateString(),
             'created_by' => auth()->id(),
-            'notes' => 'Auto-generated from payment ' . $payment->payment_no,
+            'notes' => 'Auto-generated from payment '.$payment->payment_no,
         ]);
 
         $invoice->items()->create([

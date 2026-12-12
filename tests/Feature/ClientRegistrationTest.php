@@ -2,9 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Client;
 use App\Models\Gym;
+use App\Models\Membership;
 use App\Models\Role;
+use App\Models\Trial;
 use App\Models\User;
+use App\Services\ClientService;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SaasSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -26,7 +30,7 @@ class ClientRegistrationTest extends TestCase
     {
         $gym = Gym::create([
             'name' => 'Owner Gym',
-            'slug' => 'owner-gym-' . uniqid(),
+            'slug' => 'owner-gym-'.uniqid(),
             'email' => 'owner-gym@jackgym.test',
             'currency' => 'INR',
             'currency_symbol' => '₹',
@@ -41,7 +45,7 @@ class ClientRegistrationTest extends TestCase
         $owner = User::create([
             'gym_id' => $gym->id,
             'name' => 'Owner',
-            'email' => 'owner-' . uniqid() . '@jackgym.test',
+            'email' => 'owner-'.uniqid().'@jackgym.test',
             'password' => 'secret123',
             'status' => 'active',
         ]);
@@ -120,7 +124,7 @@ class ClientRegistrationTest extends TestCase
             'email' => 'deleted@example.com',
         ])->assertSessionHasNoErrors();
 
-        $created = \App\Models\Client::whereHas('user', fn ($q) => $q->where('email', 'deleted@example.com'))->first();
+        $created = Client::whereHas('user', fn ($q) => $q->where('email', 'deleted@example.com'))->first();
         $this->assertNotNull($created);
 
         $this->actingAs($owner)->delete(route('clients.destroy', $created))->assertRedirect();
@@ -165,21 +169,21 @@ class ClientRegistrationTest extends TestCase
 
     public function test_member_ids_are_unique_even_when_sequence_has_drifted(): void
     {
-        $service = app(\App\Services\ClientService::class);
+        $service = app(ClientService::class);
         [, $owner] = $this->makeOwnerGym();
 
         $this->actingAs($owner)->post(route('clients.store'), ['name' => 'Member A', 'email' => 'a@example.com']);
         $this->actingAs($owner)->post(route('clients.store'), ['name' => 'Member B', 'email' => 'b@example.com']);
 
-        \App\Models\Client::orderBy('id')->first()->update(['member_id' => 'JG00099']);
+        Client::orderBy('id')->first()->update(['member_id' => 'JG00099']);
 
         $generated = $service->generateMemberId(current_gym()->id);
 
         $this->assertNotSame('JG00099', $generated);
         $this->assertSame('JG00100', $generated);
         $this->assertSame(
-            \App\Models\Client::withTrashed()->pluck('member_id')->count(),
-            \App\Models\Client::withTrashed()->pluck('member_id')->unique()->count()
+            Client::withTrashed()->pluck('member_id')->count(),
+            Client::withTrashed()->pluck('member_id')->unique()->count()
         );
     }
 
@@ -197,7 +201,7 @@ class ClientRegistrationTest extends TestCase
             ->assertSessionHasNoErrors()
             ->assertRedirect();
 
-        $client = \App\Models\Client::whereHas('user', fn ($q) => $q->where('email', 'trial@example.com'))->first();
+        $client = Client::whereHas('user', fn ($q) => $q->where('email', 'trial@example.com'))->first();
         $this->assertNotNull($client);
 
         $this->assertDatabaseHas('trials', ['client_id' => $client->id, 'status' => 'active']);
@@ -222,10 +226,10 @@ class ClientRegistrationTest extends TestCase
             ])
             ->assertSessionHasNoErrors();
 
-        $client = \App\Models\Client::whereHas('user', fn ($q) => $q->where('email', 'paid@example.com'))->first();
+        $client = Client::whereHas('user', fn ($q) => $q->where('email', 'paid@example.com'))->first();
 
         $this->assertDatabaseMissing('trials', ['client_id' => $client->id]);
-        $this->assertSame(0, \App\Models\Membership::where('client_id', $client->id)->count());
+        $this->assertSame(0, Membership::where('client_id', $client->id)->count());
     }
 
     public function test_process_expired_command_marks_overdue_trial_membership_and_trial_as_expired(): void
@@ -239,10 +243,10 @@ class ClientRegistrationTest extends TestCase
             'trial_days' => '7',
         ]);
 
-        $client = \App\Models\Client::whereHas('user', fn ($q) => $q->where('email', 'expiring@example.com'))->first();
+        $client = Client::whereHas('user', fn ($q) => $q->where('email', 'expiring@example.com'))->first();
 
         $client->activeMembership->update(['end_date' => now()->subDay()->toDateString()]);
-        $trial = \App\Models\Trial::where('client_id', $client->id)->first();
+        $trial = Trial::where('client_id', $client->id)->first();
         $trial->update(['trial_end' => now()->subDay()->toDateString()]);
 
         $this->artisan('memberships:process-expired')->assertSuccessful();

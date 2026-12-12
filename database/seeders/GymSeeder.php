@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\Gym;
+use App\Services\GymService;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 
 class GymSeeder extends Seeder
 {
@@ -26,7 +26,7 @@ class GymSeeder extends Seeder
                 'invoice_prefix' => 'INV',
                 'status' => 'active',
                 'subscription_status' => 'trial',
-                'subscription_expires_at' => now()->addDays((int) \App\Services\GymService::TRIAL_DAYS),
+                'subscription_expires_at' => now()->addDays((int) GymService::TRIAL_DAYS),
             ]
         );
 

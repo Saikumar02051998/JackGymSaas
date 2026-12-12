@@ -3,6 +3,8 @@
 use App\Models\AuditLog;
 use App\Models\Gym;
 use App\Models\Permission;
+use App\Models\Setting;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -48,7 +50,7 @@ if (! function_exists('gym_setting')) {
         $resolved = $request->attributes->get('gym_settings_cache', []);
 
         $gym = current_gym();
-        $cacheKey = ($gym ? $gym->id : 'default') . ':' . $key;
+        $cacheKey = ($gym ? $gym->id : 'default').':'.$key;
 
         if (array_key_exists($cacheKey, $resolved)) {
             return $resolved[$cacheKey];
@@ -115,7 +117,7 @@ if (! function_exists('money')) {
     {
         $symbol = $currencySymbol ?? (string) gym_setting('currency_symbol', '₹');
 
-        return $symbol . number_format((float) $amount, 2);
+        return $symbol.number_format((float) $amount, 2);
     }
 }
 
@@ -136,7 +138,7 @@ if (! function_exists('saas_setting')) {
             return $resolved[$key];
         }
 
-        $setting = \App\Models\Setting::whereNull('gym_id')->where('key', 'saas_' . $key)->first();
+        $setting = Setting::whereNull('gym_id')->where('key', 'saas_'.$key)->first();
 
         $resolved[$key] = normalize_currency_symbol($key, $setting ? $setting->value : $default);
         $request->attributes->set('saas_settings_cache', $resolved);
@@ -228,14 +230,14 @@ if (! function_exists('audit_log')) {
 if (! function_exists('next_sequence')) {
     function next_sequence(string $model, string $column, string $prefix): string
     {
-        $query = in_array(\Illuminate\Database\Eloquent\SoftDeletes::class, class_uses_recursive($model), true)
+        $query = in_array(SoftDeletes::class, class_uses_recursive($model), true)
             ? $model::withTrashed()
             : $model::query();
 
         $last = $query->orderByDesc('id')->value($column);
         $number = $last ? ((int) preg_replace('/\D/', '', $last) + 1) : 1;
 
-        return $prefix . str_pad((string) $number, 6, '0', STR_PAD_LEFT);
+        return $prefix.str_pad((string) $number, 6, '0', STR_PAD_LEFT);
     }
 }
 

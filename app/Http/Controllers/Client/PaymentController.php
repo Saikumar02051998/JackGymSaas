@@ -78,7 +78,7 @@ class PaymentController extends Controller
         $result = $this->payments->createRazorpayOrder($payment);
 
         if (! $result['success']) {
-            return back()->withErrors(['payment' => 'Could not create the payment order: ' . $result['message']]);
+            return back()->withErrors(['payment' => 'Could not create the payment order: '.$result['message']]);
         }
 
         return view('client.razorpay-checkout', [

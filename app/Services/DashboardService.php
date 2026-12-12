@@ -9,7 +9,10 @@ use App\Models\Followup;
 use App\Models\Lead;
 use App\Models\Membership;
 use App\Models\Payment;
+use App\Models\PersonalTrainingSession;
 use App\Models\StaffProfile;
+use App\Models\Trial;
+use App\Models\WorkoutPlan;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -35,7 +38,7 @@ class DashboardService
             ->selectRaw("sum(case when status = 'cancelled' then 1 else 0 end) as cancelled")
             ->selectRaw("sum(case when status = 'frozen' then 1 else 0 end) as frozen")
             ->selectRaw("sum(case when status = 'active' and end_date >= ? and end_date <= ? then 1 else 0 end) as expiring", [$today, now()->addDays(30)->toDateString()])
-            ->selectRaw("sum(case when start_date between ? and ? then 1 else 0 end) as new_month", [$monthStart, $monthEnd])
+            ->selectRaw('sum(case when start_date between ? and ? then 1 else 0 end) as new_month', [$monthStart, $monthEnd])
             ->first();
 
         $paymentStats = Payment::where('gym_id', $gymId)
@@ -47,13 +50,13 @@ class DashboardService
 
         $expenseStats = Expense::where('gym_id', $gymId)
             ->selectRaw('sum(amount) as total')
-            ->selectRaw("sum(case when expense_date between ? and ? then amount else 0 end) as month", [$monthStart, $monthEnd])
+            ->selectRaw('sum(case when expense_date between ? and ? then amount else 0 end) as month', [$monthStart, $monthEnd])
             ->first();
 
         $leadStats = Lead::where('gym_id', $gymId)
             ->selectRaw('count(*) as total')
             ->selectRaw("sum(case when status = 'converted' then 1 else 0 end) as converted")
-            ->selectRaw("sum(case when created_at between ? and ? then 1 else 0 end) as new_month", [$monthStart . ' 00:00:00', $monthEnd . ' 23:59:59'])
+            ->selectRaw('sum(case when created_at between ? and ? then 1 else 0 end) as new_month', [$monthStart.' 00:00:00', $monthEnd.' 23:59:59'])
             ->first();
 
         return [
@@ -86,7 +89,7 @@ class DashboardService
                 ->where('gym_id', $gymId)->whereDate('attendance_date', $today)
                 ->orderByDesc('check_in')->limit(8)->get(),
             'recent_leads' => Lead::where('gym_id', $gymId)->orderByDesc('created_at')->limit(6)->get(),
-            'expiring_trials' => \App\Models\Trial::with('client.user')
+            'expiring_trials' => Trial::with('client.user')
                 ->where('gym_id', $gymId)->where('status', 'active')
                 ->whereBetween('trial_end', [$today, now()->addDays(5)->toDateString()])
                 ->orderBy('trial_end')->get(),
@@ -213,15 +216,15 @@ class DashboardService
 
         return [
             'assigned_clients' => Client::where('assigned_trainer_id', $staffId)->count(),
-            'today_sessions' => \App\Models\PersonalTrainingSession::where('trainer_id', $staffId)
+            'today_sessions' => PersonalTrainingSession::where('trainer_id', $staffId)
                 ->whereDate('session_date', $today)->where('status', 'scheduled')->count(),
             'today_followups' => Followup::where('staff_id', $staffId)
                 ->whereDate('follow_up_date', $today)->where('status', 'pending')->count(),
             'overdue_followups' => Followup::where('staff_id', $staffId)
                 ->whereDate('follow_up_date', '<', $today)->whereIn('status', ['pending', 'overdue'])->count(),
-            'active_plans' => \App\Models\WorkoutPlan::where('trainer_id', $staffId)->where('status', 'active')->count(),
-            'total_pt_sessions' => \App\Models\PersonalTrainingSession::where('trainer_id', $staffId)->count(),
-            'completed_pt_sessions' => \App\Models\PersonalTrainingSession::where('trainer_id', $staffId)->where('status', 'completed')->count(),
+            'active_plans' => WorkoutPlan::where('trainer_id', $staffId)->where('status', 'active')->count(),
+            'total_pt_sessions' => PersonalTrainingSession::where('trainer_id', $staffId)->count(),
+            'completed_pt_sessions' => PersonalTrainingSession::where('trainer_id', $staffId)->where('status', 'completed')->count(),
             'commission' => (float) ($staff?->commission_rate ?? 0),
             'basic_salary' => $basic,
             'allowances' => $allowances,

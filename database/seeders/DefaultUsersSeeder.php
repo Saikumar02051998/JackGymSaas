@@ -51,7 +51,7 @@ class DefaultUsersSeeder extends Seeder
         }
 
         $slug = Str::slug($name);
-        $email = $slug . '@jackgym.test';
+        $email = $slug.'@jackgym.test';
 
         $user = User::firstOrCreate(
             ['email' => $email],
@@ -73,7 +73,7 @@ class DefaultUsersSeeder extends Seeder
             ['user_id' => $user->id],
             [
                 'gym_id' => $gym?->id,
-                'employee_id' => 'EMP-' . str_pad((string) $user->id, 4, '0', STR_PAD_LEFT),
+                'employee_id' => 'EMP-'.str_pad((string) $user->id, 4, '0', STR_PAD_LEFT),
                 'designation' => $designation,
                 'joining_date' => now()->subMonths(6)->toDateString(),
                 'salary_type' => 'fixed',

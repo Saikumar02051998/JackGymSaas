@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Notifications\InAppNotification;
 use App\Models\User;
+use App\Notifications\InAppNotification;
 
 class NotificationService
 {

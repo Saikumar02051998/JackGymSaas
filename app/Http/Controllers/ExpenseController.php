@@ -70,7 +70,7 @@ class ExpenseController extends Controller
             'created_by' => auth()->id(),
         ]));
 
-        audit_log('expense.created', 'expenses', null, 'Expense recorded ' . money($data['amount']));
+        audit_log('expense.created', 'expenses', null, 'Expense recorded '.money($data['amount']));
 
         return redirect()->route('expenses.index')->with('success', 'Expense recorded.');
     }
@@ -93,7 +93,7 @@ class ExpenseController extends Controller
             ->when($request->filled('to'), fn ($q) => $q->whereDate('expense_date', '<=', $request->input('to')))
             ->get();
 
-        $filename = 'expenses-' . now()->format('Y-m-d') . '.csv';
+        $filename = 'expenses-'.now()->format('Y-m-d').'.csv';
 
         return response()->streamDownload(function () use ($expenses) {
             $handle = fopen('php://output', 'w');

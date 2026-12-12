@@ -7,7 +7,6 @@ use App\Models\StaffProfile;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class StaffController extends Controller
@@ -75,7 +74,7 @@ class StaffController extends Controller
             'bank_ifsc' => ['nullable', 'string', 'max:20'],
         ]);
 
-        $user = DB::transaction(function () use ($data, $request) {
+        $user = DB::transaction(function () use ($data) {
             $user = User::create([
                 'gym_id' => current_gym()->id,
                 'name' => $data['name'],
@@ -92,7 +91,7 @@ class StaffController extends Controller
             StaffProfile::create([
                 'gym_id' => current_gym()->id,
                 'user_id' => $user->id,
-                'employee_id' => $data['employee_id'] ?? 'EMP-' . str_pad((string) $user->id, 4, '0', STR_PAD_LEFT),
+                'employee_id' => $data['employee_id'] ?? 'EMP-'.str_pad((string) $user->id, 4, '0', STR_PAD_LEFT),
                 'designation' => $data['designation'] ?? $role->name,
                 'joining_date' => $data['joining_date'] ?? now()->toDateString(),
                 'salary_type' => $data['salary_type'] ?? 'fixed',
