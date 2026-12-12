@@ -11,6 +11,8 @@ use Illuminate\Support\Str;
 
 class ClientService
 {
+    public function __construct(protected NotificationService $notifications) {}
+
     public function create(array $data, int $gymId, ?int $trainerId = null, ?string $referralCode = null): Client
     {
         return DB::transaction(function () use ($data, $gymId, $trainerId, $referralCode) {
@@ -101,6 +103,8 @@ class ClientService
             }
 
             audit_log('client.created', 'clients', $client->id, "Created client {$client->display_name}", [], $client->toArray());
+
+            $this->notifications->clientAdded($client);
 
             return $client;
         });

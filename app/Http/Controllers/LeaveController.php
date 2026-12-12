@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\StaffLeave;
+use App\Services\NotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class LeaveController extends Controller
 {
+    public function __construct(protected NotificationService $notifications) {}
+
     public function index(Request $request)
     {
         $gymId = current_gym()?->id;
@@ -93,7 +96,7 @@ class LeaveController extends Controller
             : Carbon::parse($data['end_date'] ?? $data['start_date']);
         $days = $halfDay ? 0.5 : ($start->diffInDays($end) + 1);
 
-        StaffLeave::create([
+        $leave = StaffLeave::create([
             'gym_id' => current_gym()->id,
             'staff_id' => $staff->id,
             'leave_type' => $data['leave_type'],
@@ -106,6 +109,8 @@ class LeaveController extends Controller
         ]);
 
         audit_log('leave.requested', 'staff', null, "Leave requested by {$staff->display_name}");
+
+        $this->notifications->leaveRequested($leave->load('staff'));
 
         return redirect()->route('staff.leaves.index')->with('success', 'Leave request submitted.');
     }
@@ -121,6 +126,8 @@ class LeaveController extends Controller
         ]);
 
         audit_log('leave.approved', 'staff', $leave->id, "Leave approved for {$leave->staff?->display_name}");
+
+        $this->notifications->leaveReviewed($leave->fresh('staff'));
 
         return back()->with('success', 'Leave approved.');
     }
@@ -139,6 +146,8 @@ class LeaveController extends Controller
         ]);
 
         audit_log('leave.rejected', 'staff', $leave->id, "Leave rejected for {$leave->staff?->display_name}");
+
+        $this->notifications->leaveReviewed($leave->fresh('staff'));
 
         return back()->with('success', 'Leave rejected.');
     }

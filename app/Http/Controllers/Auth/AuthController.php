@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\GymService;
 use App\Services\MailService;
+use App\Services\NotificationService;
 use App\Services\OtpService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -55,6 +56,8 @@ class AuthController extends Controller
         $user = User::where('email', $data['email'])->first();
 
         audit_log('auth.register', 'auth', $user->id, "Gym registered ({$gym->name}) by {$user->name}");
+
+        app(NotificationService::class)->gymRegistered($gym);
 
         $otp = app(OtpService::class)->issue($user);
 

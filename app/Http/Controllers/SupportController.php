@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\SupportTicket;
 use App\Models\SupportTicketMessage;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 
 class SupportController extends Controller
 {
+    public function __construct(protected NotificationService $notifications) {}
+
     public function index(Request $request)
     {
         $gymId = current_gym()?->id;
@@ -67,6 +70,8 @@ class SupportController extends Controller
         }
 
         audit_log('support.replied', 'support', $ticket->id, "Replied to support ticket #{$ticket->id}");
+
+        $this->notifications->supportReply($ticket->fresh('user'), auth()->id());
 
         return back()->with('success', 'Reply sent.');
     }

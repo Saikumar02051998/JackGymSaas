@@ -5,10 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Appointment;
 use App\Models\Client;
 use App\Models\StaffProfile;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 
 class AppointmentController extends Controller
 {
+    public function __construct(protected NotificationService $notifications) {}
+
     public function index(Request $request)
     {
         $gymId = current_gym()?->id;
@@ -62,7 +65,7 @@ class AppointmentController extends Controller
             'notes' => ['nullable', 'string'],
         ]);
 
-        Appointment::create(array_merge($data, [
+        $appointment = Appointment::create(array_merge($data, [
             'gym_id' => current_gym()->id,
             'staff_id' => $data['staff_id'] ?? auth()->user()->staffProfile?->id,
             'status' => 'scheduled',
@@ -70,6 +73,8 @@ class AppointmentController extends Controller
         ]));
 
         audit_log('appointment.created', 'schedule', null, 'Appointment scheduled');
+
+        $this->notifications->appointmentScheduled($appointment->fresh(['client.user', 'staff.user']));
 
         return redirect()->route('appointments.index')->with('success', 'Appointment scheduled.');
     }

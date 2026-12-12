@@ -10,6 +10,13 @@ class Attendance extends Model
 
     protected $table = 'attendance';
 
+    protected function casts(): array
+    {
+        return [
+            'auto_checked_out' => 'boolean',
+        ];
+    }
+
     public function client()
     {
         return $this->belongsTo(Client::class);
@@ -18,6 +25,11 @@ class Attendance extends Model
     public function gym()
     {
         return $this->belongsTo(Gym::class);
+    }
+
+    public function isAutoCheckedOut(): bool
+    {
+        return (bool) $this->auto_checked_out;
     }
 
     public function markedBy()

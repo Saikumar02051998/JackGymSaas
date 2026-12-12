@@ -5,10 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Client;
 use App\Models\PersonalTrainingSession;
 use App\Models\StaffProfile;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 
 class PtSessionController extends Controller
 {
+    public function __construct(protected NotificationService $notifications) {}
+
     public function index(Request $request)
     {
         $gymId = current_gym()?->id;
@@ -66,12 +69,14 @@ class PtSessionController extends Controller
             'notes' => ['nullable', 'string'],
         ]);
 
-        PersonalTrainingSession::create(array_merge($data, [
+        $session = PersonalTrainingSession::create(array_merge($data, [
             'gym_id' => current_gym()->id,
             'status' => 'scheduled',
         ]));
 
         audit_log('pt.created', 'schedule', null, 'PT session scheduled');
+
+        $this->notifications->ptScheduled($session->fresh(['client.user', 'trainer.user']));
 
         return redirect()->route('pt.index')->with('success', 'PT session scheduled.');
     }

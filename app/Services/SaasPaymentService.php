@@ -208,6 +208,8 @@ class SaasPaymentService
         $gym->save();
 
         $this->recordExpense($payment);
+
+        app(NotificationService::class)->subscriptionPaid($gym, $plan->name, money($payment->amount));
     }
 
     protected function recordExpense(SaasPayment $payment): void

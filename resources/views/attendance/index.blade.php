@@ -87,7 +87,12 @@
                                 </td>
                                 <td class="px-5 py-4 text-ink-600 dark:text-ink-300">{{ $record->client->activeMembership?->plan?->name ?? '—' }}</td>
                                 <td class="px-5 py-4 font-medium text-ink-900 dark:text-white">{{ $record->check_in }}</td>
-                                <td class="px-5 py-4 font-medium text-ink-900 dark:text-white">{{ $record->check_out ?? '—' }}</td>
+                                <td class="px-5 py-4 font-medium text-ink-900 dark:text-white">
+                                    {{ $record->check_out ?? '—' }}
+                                    @if ($record->auto_checked_out)
+                                        <span class="ml-1 text-xs font-semibold text-amber-600 dark:text-amber-400">auto</span>
+                                    @endif
+                                </td>
                                 <td class="px-5 py-4 text-ink-600 dark:text-ink-300">
                                     @if ($record->duration_minutes)
                                         {{ intdiv($record->duration_minutes, 60) }}h {{ $record->duration_minutes % 60 }}m
@@ -98,6 +103,9 @@
                                 <td class="px-5 py-4">
                                     @if ($record->check_in && $record->check_out)
                                         <x-badge color="green">Completed</x-badge>
+                                        @if ($record->auto_checked_out)
+                                            <x-badge color="amber" title="Closed by the system at gym closing time">Auto-checkout</x-badge>
+                                        @endif
                                     @elseif ($record->check_in)
                                         <x-badge color="blue">In Gym</x-badge>
                                     @else

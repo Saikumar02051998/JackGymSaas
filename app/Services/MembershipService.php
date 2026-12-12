@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\DB;
 
 class MembershipService
 {
+    public function __construct(protected NotificationService $notifications) {}
+
     public function create(Client $client, MembershipPlan $plan, array $data = []): Membership
     {
         return DB::transaction(function () use ($client, $plan, $data) {
@@ -47,6 +49,8 @@ class MembershipService
             ]);
 
             audit_log('membership.created', 'memberships', $membership->id, "Created membership {$membership->membership_no} for {$client->display_name}");
+
+            $this->notifications->membershipActivated($client, $membership);
 
             return $membership;
         });
@@ -144,6 +148,8 @@ class MembershipService
             ]);
 
             audit_log('membership.renewed', 'memberships', $membership->id, "Renewed membership for {$client->display_name}");
+
+            $this->notifications->membershipActivated($client, $membership);
 
             return $membership;
         });
@@ -258,6 +264,10 @@ class MembershipService
                     'amount' => 0,
                     'notes' => 'Membership expired automatically',
                 ]);
+
+                if ($membership->client?->user) {
+                    $this->notifications->membershipExpired($membership->client->user, $membership->client->display_name);
+                }
 
                 $count++;
             });

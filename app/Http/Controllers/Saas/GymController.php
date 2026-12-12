@@ -5,10 +5,13 @@ namespace App\Http\Controllers\Saas;
 use App\Http\Controllers\Controller;
 use App\Models\Gym;
 use App\Services\GymService;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 
 class GymController extends Controller
 {
+    public function __construct(protected NotificationService $notifications) {}
+
     public function index(Request $request)
     {
         abort_unless(auth()->user()->hasPermission('saas.gyms.view'), 403);
@@ -98,6 +101,8 @@ class GymController extends Controller
         }
 
         audit_log('saas.gym.status', 'saas', $gym->id, "Gym {$gym->name} subscription status set to {$data['subscription_status']}");
+
+        $this->notifications->gymStatusChanged($gym, $data['subscription_status']);
 
         return back()->with('success', 'Gym subscription status updated.');
     }

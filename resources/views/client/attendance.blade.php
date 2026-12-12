@@ -87,10 +87,18 @@
                             <tr>
                                 <td class="px-5 py-3 font-semibold text-ink-900 dark:text-white">{{ \Carbon\Carbon::parse($record->attendance_date)->format('d M Y') }}</td>
                                 <td class="px-5 py-3">{{ $record->check_in ?? '—' }}</td>
-                                <td class="px-5 py-3">{{ $record->check_out ?? '—' }}</td>
+                                <td class="px-5 py-3">
+                                    {{ $record->check_out ?? '—' }}
+                                    @if ($record->auto_checked_out)
+                                        <span class="ml-1 text-xs font-semibold text-amber-600 dark:text-amber-400">auto</span>
+                                    @endif
+                                </td>
                                 <td class="px-5 py-3">{{ $record->duration_minutes ? $record->duration_minutes . ' min' : '—' }}</td>
                                 <td class="px-5 py-3">
                                     <x-badge :color="match($record->status) { 'present' => 'green', 'late' => 'amber', 'left_early' => 'blue', 'absent' => 'red', default => 'gray' }">{{ ucfirst(str_replace('_', ' ', $record->status)) }}</x-badge>
+                                    @if ($record->auto_checked_out)
+                                        <x-badge color="amber" title="Closed by the system at gym closing time">Auto-checkout</x-badge>
+                                    @endif
                                 </td>
                                 <td class="px-5 py-3 text-ink-600 dark:text-ink-300">{{ ucfirst(str_replace('_', ' ', $record->source)) }}</td>
                             </tr>

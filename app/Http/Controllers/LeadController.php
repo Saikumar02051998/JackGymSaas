@@ -8,11 +8,12 @@ use App\Models\StaffProfile;
 use App\Models\Trial;
 use App\Models\User;
 use App\Services\LeadService;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 
 class LeadController extends Controller
 {
-    public function __construct(protected LeadService $leads) {}
+    public function __construct(protected LeadService $leads, protected NotificationService $notifications) {}
 
     public function index(Request $request)
     {
@@ -107,6 +108,10 @@ class LeadController extends Controller
             ]);
         }
 
+        if ((int) $lead->assigned_to !== (int) auth()->id()) {
+            $this->notifications->leadAssigned($lead->fresh('assignedTo'));
+        }
+
         return redirect()->route('leads.show', $lead)->with('success', 'Lead created.');
     }
 
@@ -174,6 +179,8 @@ class LeadController extends Controller
         $data = $request->validate(['assigned_to' => ['required', gym_exists('users')]]);
 
         $lead->update(['assigned_to' => $data['assigned_to']]);
+
+        $this->notifications->leadAssigned($lead->fresh('assignedTo'));
 
         return back()->with('success', 'Lead assigned.');
     }

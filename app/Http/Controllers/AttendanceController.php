@@ -102,6 +102,8 @@ class AttendanceController extends Controller
             $record->update([
                 'check_out' => now()->format('H:i'),
                 'duration_minutes' => $this->diffMinutes($record->check_in, now()->format('H:i')),
+                'auto_checked_out' => false,
+                'check_out_source' => 'bulk',
             ]);
         }
 

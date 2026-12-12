@@ -4,7 +4,7 @@
     :breadcrumbs="[['label' => 'Notifications']]">
 
     <x-card title="Notifications" :padding="false">
-        <div data-ajax-table="notifications-table">
+        <div data-ajax-table="notifications-table" data-poll="15">
         @if ($notifications->isEmpty())
             <div class="p-8">
                 <x-empty-state icon="bell" title="No notifications" message="You're all caught up." />

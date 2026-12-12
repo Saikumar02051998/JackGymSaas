@@ -78,7 +78,12 @@
                                 </td>
                                 <td class="px-5 py-4 text-ink-600 dark:text-ink-300">{{ $staff?->designation ?? '—' }}</td>
                                 <td class="px-5 py-4 font-medium text-ink-900 dark:text-white">{{ $record->check_in }}</td>
-                                <td class="px-5 py-4 font-medium text-ink-900 dark:text-white">{{ $record->check_out ?? '—' }}</td>
+                                <td class="px-5 py-4 font-medium text-ink-900 dark:text-white">
+                                    {{ $record->check_out ?? '—' }}
+                                    @if ($record->auto_checked_out)
+                                        <span class="ml-1 text-xs font-semibold text-amber-600 dark:text-amber-400">auto</span>
+                                    @endif
+                                </td>
                                 <td class="px-5 py-4 text-ink-600 dark:text-ink-300">
                                     @if ($record->working_minutes)
                                         {{ intdiv($record->working_minutes, 60) }}h {{ $record->working_minutes % 60 }}m
@@ -95,6 +100,9 @@
                                 </td>
                                 <td class="px-5 py-4">
                                     <x-badge :color="match($record->status) { 'present' => 'green', 'leave' => 'blue', 'half_day' => 'amber', 'holiday' => 'purple', 'absent' => 'red', default => 'gray' }">{{ ucfirst(str_replace('_', ' ', $record->status)) }}</x-badge>
+                                    @if ($record->auto_checked_out)
+                                        <x-badge color="amber" title="Closed by the system at gym closing time">Auto-checkout</x-badge>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach

@@ -241,6 +241,14 @@ class PaymentService
                 ));
             }
 
+            $this->notifications->paymentReceivedByStaff(
+                $payment->gym_id,
+                $payment->client?->display_name ?? 'a client',
+                money($payment->final_amount),
+                $payment->payment_no,
+                $payment->id
+            );
+
             audit_log('payment.completed', 'payments', $payment->id, "Payment {$payment->payment_no} completed ({$source})");
 
             return $payment;

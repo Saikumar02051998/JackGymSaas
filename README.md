@@ -61,6 +61,52 @@ php artisan route:list                # list routes for the current mode
 Routes that only exist in saas mode are behind `is_saas()`. Add
 `PROJECT_MODE=saas` when you list or test them.
 
+## Scheduled jobs
+
+Run the scheduler every minute on the server:
+
+```bash
+* * * * * cd /path/to/app && php artisan schedule:run >> /dev/null 2>&1
+```
+
+| Command | When | What it does |
+| --- | --- | --- |
+| `memberships:process-expired` | daily | Marks overdue memberships and trials as expired. |
+| `attendance:auto-checkout` | every 15 min | Closes forgotten member and staff check-ins. |
+
+### Auto check-out
+
+A member or staff member who forgets to check out is closed by the system at
+the gym closing time. Set the time in **Settings > Gym Information > Closing
+time** (default `22:00`).
+
+The closed row keeps `auto_checked_out = true` and `check_out_source = auto`.
+Attendance tables show an amber **Auto-checkout** badge for these rows.
+A member who checked in after closing time is closed at `23:59`.
+
+Run it by hand with:
+
+```bash
+php artisan attendance:auto-checkout
+```
+
+## Notifications
+
+Every role gets in-app notifications through `App\Services\NotificationService`:
+
+- Gym staff get new clients, payments, leave requests, support tickets, auto
+  check-out summaries and subscription changes.
+- A staff member gets their own payslip, leave decision, assigned lead,
+  appointment and PT session.
+- A client gets check-in and check-out receipts, membership updates, payment
+  receipts, appointment reminders, support replies and announcements.
+- A SaaS admin gets new gym signups and new support tickets.
+
+The bell polls `/notifications/unread` every 3 seconds. The count, the list and
+a toast update without a page reload. Notifications are stored in the database
+and sent inline, so no queue worker is needed. For large announcement sends,
+set `QUEUE_CONNECTION=database` and run `php artisan queue:work`.
+
 ## Tests
 
 ```bash

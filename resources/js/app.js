@@ -42,31 +42,37 @@ Alpine.store('toasts', {
 });
 
 /**
- * Real-time notifications: polls /notifications/unread so the bell badge
- * appears/disappears and the dropdown list stays fresh without a reload.
+ * Real-time notifications: polls /notifications/unread every 3 seconds so
+ * the bell badge, the list and a toast update without a reload.
  */
 Alpine.store('notifications', {
     count: 0,
     items: [],
     open: false,
     loading: true,
+    firstLoad: true,
+    seen: null,
+    interval: null,
 
     init() {
+        this.seen = new Set();
         this.refresh();
-        this.interval = setInterval(() => {
-            if (!document.hidden && navigator.onLine !== false) this.refresh();
-        }, 15000);
+        this.startPolling();
         document.addEventListener('visibilitychange', () => {
             clearInterval(this.interval);
             if (!document.hidden) {
                 this.refresh();
-                this.interval = setInterval(() => {
-                    if (!document.hidden && navigator.onLine !== false) this.refresh();
-                }, 15000);
+                this.startPolling();
             }
         });
         // Reconnected after a dropped connection: catch up at once.
         window.addEventListener('online', () => this.refresh());
+    },
+
+    startPolling() {
+        this.interval = setInterval(() => {
+            if (!document.hidden && navigator.onLine !== false) this.refresh();
+        }, 3000);
     },
 
     async refresh() {
@@ -77,8 +83,18 @@ Alpine.store('notifications', {
             });
             if (!res.ok) return;
             const data = await res.json();
+            const items = data.notifications || [];
+
+            if (!this.firstLoad) {
+                items
+                    .filter((n) => !n.read && !this.seen.has(n.id))
+                    .forEach((n) => window.toast?.(n.message, 'info', n.title));
+            }
+
+            items.forEach((n) => this.seen.add(n.id));
+            this.firstLoad = false;
             this.count = data.count;
-            this.items = data.notifications;
+            this.items = items;
         } catch (err) {
             /* ignore transient network errors */
         } finally {

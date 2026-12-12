@@ -38,6 +38,7 @@ class SettingController extends Controller
             'currency' => ['nullable', 'string', 'max:10'],
             'currency_symbol' => ['nullable', 'string', 'max:10'],
             'timezone' => ['nullable', 'string', 'max:50'],
+            'closing_time' => ['nullable', 'date_format:H:i'],
             'tax_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'invoice_prefix' => ['nullable', 'string', 'max:20'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
@@ -51,7 +52,7 @@ class SettingController extends Controller
             $logo = $data['logo']->store('gym', 'public');
         }
 
-        $gym->update(array_merge(Arr::except($data, ['membership_reminder_days']), [
+        $gym->update(array_merge(Arr::except($data, ['membership_reminder_days', 'closing_time']), [
             'logo' => $logo,
             'tax_percent' => $data['tax_percent'] ?? $gym->tax_percent,
             'invoice_prefix' => $data['invoice_prefix'] ?? $gym->invoice_prefix,
@@ -62,6 +63,10 @@ class SettingController extends Controller
         $gym->settings()->updateOrCreate(['key' => 'currency_symbol'], ['value' => $data['currency_symbol'] ?? $gym->currency_symbol]);
         $gym->settings()->updateOrCreate(['key' => 'timezone'], ['value' => $data['timezone'] ?? $gym->timezone]);
         $gym->settings()->updateOrCreate(['key' => 'invoice_prefix'], ['value' => $data['invoice_prefix'] ?? $gym->invoice_prefix]);
+
+        if (! empty($data['closing_time'])) {
+            $gym->settings()->updateOrCreate(['key' => 'closing_time'], ['value' => $data['closing_time']]);
+        }
 
         if (isset($data['membership_reminder_days'])) {
             $gym->settings()->updateOrCreate(

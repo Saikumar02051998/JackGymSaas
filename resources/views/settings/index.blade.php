@@ -31,6 +31,8 @@
                     <x-input label="Timezone" name="timezone" value="{{ old('timezone', $gym->timezone) }}" help="e.g. Asia/Kolkata" />
                 </div>
 
+                <x-input label="Closing time" name="closing_time" type="time" value="{{ old('closing_time', gym_setting('closing_time', '22:00')) }}" help="Members and staff still checked in after this time are checked out by the system." />
+
                 <div class="grid gap-4 sm:grid-cols-2">
                     <x-input label="Currency code" name="currency" value="{{ old('currency', $gym->currency) }}" help="e.g. INR" />
                     <x-input label="Currency symbol" name="currency_symbol" value="{{ old('currency_symbol', $gym->currency_symbol) }}" help="e.g. ₹" />

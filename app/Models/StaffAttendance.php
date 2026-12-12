@@ -10,6 +10,13 @@ class StaffAttendance extends Model
 
     protected $table = 'staff_attendance';
 
+    protected function casts(): array
+    {
+        return [
+            'auto_checked_out' => 'boolean',
+        ];
+    }
+
     public function staff()
     {
         return $this->belongsTo(StaffProfile::class, 'staff_id');

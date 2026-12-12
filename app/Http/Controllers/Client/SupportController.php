@@ -5,10 +5,13 @@ namespace App\Http\Controllers\Client;
 use App\Http\Controllers\Controller;
 use App\Models\SupportTicket;
 use App\Models\SupportTicketMessage;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 
 class SupportController extends Controller
 {
+    public function __construct(protected NotificationService $notifications) {}
+
     public function index()
     {
         $user = auth()->user();
@@ -42,6 +45,8 @@ class SupportController extends Controller
 
         audit_log('support.ticket_created', 'support', $ticket->id, 'Support ticket created');
 
+        $this->notifications->supportTicketOpened($ticket);
+
         return back()->with('success', 'Support ticket submitted.');
     }
 
@@ -67,6 +72,8 @@ class SupportController extends Controller
         ]);
 
         $ticket->update(['status' => 'open']);
+
+        $this->notifications->supportReply($ticket->fresh('user'), auth()->id());
 
         return back()->with('success', 'Reply sent.');
     }
