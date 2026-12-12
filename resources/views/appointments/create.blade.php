@@ -5,7 +5,7 @@
 
     <div class="mx-auto max-w-2xl">
         <x-card title="Schedule Appointment">
-            <form method="POST" action="{{ route('appointments.store') }}" class="space-y-4">
+            <form method="POST" action="{{ route('appointments.store') }}" class="space-y-4" data-ajax-form>
                 @csrf
 
                 <x-select label="Client" name="client_id" required>

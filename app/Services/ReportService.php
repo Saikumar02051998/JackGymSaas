@@ -136,7 +136,7 @@ class ReportService
         $converted = (clone $leads)->where('status', 'converted')->count();
 
         $bySource = (clone $leads)
-            ->selectRaw('COALESCE(source, "other") as source, COUNT(*) as total')
+            ->selectRaw("COALESCE(source, 'other') as source, COUNT(*) as total")
             ->groupBy('source')->get()
             ->map(fn ($l) => ['source' => $l->source, 'total' => $l->total]);
 

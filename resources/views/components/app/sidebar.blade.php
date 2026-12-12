@@ -25,7 +25,7 @@
         </div>
     </div>
 
-    <nav class="flex-1 space-y-5 overflow-y-auto px-4 py-5">
+    <nav class="flex-1 space-y-5 overflow-y-auto px-4 py-5" data-spa-nav>
         @php
             $routeName = request()->route()?->getName() ?? '';
             $bestGroup = null;

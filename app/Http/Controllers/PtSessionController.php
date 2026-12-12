@@ -56,8 +56,8 @@ class PtSessionController extends Controller
         abort_unless(auth()->user()->hasPermission('pt.manage'), 403);
 
         $data = $request->validate([
-            'client_id' => ['required', 'exists:clients,id'],
-            'trainer_id' => ['required', 'exists:staff_profiles,id'],
+            'client_id' => ['required', gym_exists('clients')],
+            'trainer_id' => ['required', gym_exists('staff_profiles')],
             'session_date' => ['required', 'date'],
             'session_time' => ['nullable'],
             'duration_minutes' => ['nullable', 'integer', 'min:5', 'max:480'],

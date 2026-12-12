@@ -9,8 +9,51 @@
         <x-stat label="Avg. Duration" :value="$stats['avg_duration'] . ' min'" icon="clock" />
     </div>
 
+    <x-card title="Today's Visit" class="mt-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+                @if ($todayRecord)
+                    <p class="text-sm font-bold text-ink-900 dark:text-white">
+                        Checked in at {{ $todayRecord->check_in ?? '—' }}
+                        @if ($todayRecord->check_out)
+                            · Checked out at {{ $todayRecord->check_out }}
+                        @endif
+                    </p>
+                    <p class="mt-0.5 text-xs text-ink-400">
+                        {{ $todayRecord->duration_minutes ? $todayRecord->duration_minutes . ' minutes in the gym' : 'Visit in progress' }}
+                    </p>
+                @else
+                    <p class="text-sm font-bold text-ink-900 dark:text-white">You have not checked in today</p>
+                    <p class="mt-0.5 text-xs text-ink-400">Use the buttons to record your arrival and departure.</p>
+                @endif
+            </div>
+
+            <div>
+                @if (! $todayRecord || ! $todayRecord->check_in)
+                    <form method="POST" action="{{ route('client.attendance.check-in') }}" data-ajax-form>
+                        @csrf
+                        <button type="submit" class="btn-primary">
+                            <x-icon name="check" class="size-4" />
+                            Check in
+                        </button>
+                    </form>
+                @elseif (! $todayRecord->check_out)
+                    <form method="POST" action="{{ route('client.attendance.check-out') }}" data-ajax-form>
+                        @csrf
+                        <button type="submit" class="btn-dark">
+                            <x-icon name="logout" class="size-4" />
+                            Check out
+                        </button>
+                    </form>
+                @else
+                    <span class="badge-green badge">Visit complete</span>
+                @endif
+            </div>
+        </div>
+    </x-card>
+
     <x-card title="Attendance Records" class="mt-6">
-        <form method="GET" action="{{ route('client.attendance') }}" class="mb-4 grid gap-4 sm:grid-cols-3 sm:items-end">
+        <form method="GET" action="{{ route('client.attendance') }}" class="mb-4 grid gap-4 sm:grid-cols-3 sm:items-end" data-ajax-form>
             <x-input name="from" label="From Date" type="date" value="{{ request('from') }}" />
             <x-input name="to" label="To Date" type="date" value="{{ request('to') }}" />
             <div class="flex gap-2">

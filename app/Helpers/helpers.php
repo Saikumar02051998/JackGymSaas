@@ -5,33 +5,47 @@ use App\Models\Gym;
 use App\Models\Permission;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 if (! function_exists('current_gym')) {
     function current_gym(): ?Gym
     {
-        static $resolved = [];
+        $request = request();
+
+        if ($request->attributes->has('current_gym')) {
+            return $request->attributes->get('current_gym');
+        }
 
         $user = Auth::user();
-        $key = $user ? 'user:' . $user->id : 'guest';
 
-        if (array_key_exists($key, $resolved)) {
-            return $resolved[$key];
-        }
+        $gym = ($user && $user->gym_id)
+            ? $user->gym
+            : Gym::find((int) config('app.default_gym_id', 1));
 
-        if ($user && $user->gym_id) {
-            return $resolved[$key] = $user->gym;
-        }
+        $request->attributes->set('current_gym', $gym);
 
-        $gymId = (int) config('app.default_gym_id', 1);
+        return $gym;
+    }
+}
 
-        return $resolved[$key] = Gym::find($gymId);
+if (! function_exists('gym_exists')) {
+    /**
+     * Exists rule that only accepts rows of the current gym.
+     */
+    function gym_exists(string $table, string $column = 'id')
+    {
+        $rule = Rule::exists($table, $column);
+        $gymId = current_gym()?->id;
+
+        return $gymId ? $rule->where('gym_id', $gymId) : $rule;
     }
 }
 
 if (! function_exists('gym_setting')) {
     function gym_setting(string $key, mixed $default = null): mixed
     {
-        static $resolved = [];
+        $request = request();
+        $resolved = $request->attributes->get('gym_settings_cache', []);
 
         $gym = current_gym();
         $cacheKey = ($gym ? $gym->id : 'default') . ':' . $key;
@@ -44,7 +58,10 @@ if (! function_exists('gym_setting')) {
             $setting = $gym->settings()->where('key', $key)->first();
 
             if ($setting && $setting->value !== null) {
-                return $resolved[$cacheKey] = $setting->value;
+                $resolved[$cacheKey] = normalize_currency_symbol($key, $setting->value);
+                $request->attributes->set('gym_settings_cache', $resolved);
+
+                return $resolved[$cacheKey];
             }
 
             $fallbacks = [
@@ -56,19 +73,40 @@ if (! function_exists('gym_setting')) {
             ];
 
             if (array_key_exists($key, $fallbacks)) {
-                return $resolved[$cacheKey] = $fallbacks[$key];
+                $resolved[$cacheKey] = normalize_currency_symbol($key, $fallbacks[$key]);
+                $request->attributes->set('gym_settings_cache', $resolved);
+
+                return $resolved[$cacheKey];
             }
         }
 
-        $envDefaults = [
-            'tax_percent' => (float) env('GST_TAX_PERCENT', 0),
-            'currency' => env('CURRENCY', 'INR'),
-            'currency_symbol' => env('CURRENCY_SYMBOL', '₹'),
+        $configDefaults = [
+            'tax_percent' => (float) config('app.gst_tax_percent', 0),
+            'currency' => config('app.currency', 'INR'),
+            'currency_symbol' => config('app.currency_symbol', '₹'),
             'invoice_prefix' => 'INV',
-            'timezone' => 'Asia/Kolkata',
+            'timezone' => config('app.default_timezone', 'Asia/Kolkata'),
         ];
 
-        return $resolved[$cacheKey] = $default ?? ($envDefaults[$key] ?? $default);
+        $resolved[$cacheKey] = normalize_currency_symbol($key, $default ?? ($configDefaults[$key] ?? $default));
+        $request->attributes->set('gym_settings_cache', $resolved);
+
+        return $resolved[$cacheKey];
+    }
+}
+
+if (! function_exists('normalize_currency_symbol')) {
+    /**
+     * Repair a currency symbol that was saved with the wrong character set.
+     * Example: UTF-8 rupee sign read as Windows-1252 becomes "â‚¹".
+     */
+    function normalize_currency_symbol(string $key, mixed $value): mixed
+    {
+        if ($key !== 'currency_symbol' || ! is_string($value)) {
+            return $value;
+        }
+
+        return str_replace(['â‚¹', 'Ã¢â€šÂ¹'], '₹', $value);
     }
 }
 
@@ -91,7 +129,8 @@ if (! function_exists('is_saas')) {
 if (! function_exists('saas_setting')) {
     function saas_setting(string $key, mixed $default = null): mixed
     {
-        static $resolved = [];
+        $request = request();
+        $resolved = $request->attributes->get('saas_settings_cache', []);
 
         if (array_key_exists($key, $resolved)) {
             return $resolved[$key];
@@ -99,7 +138,10 @@ if (! function_exists('saas_setting')) {
 
         $setting = \App\Models\Setting::whereNull('gym_id')->where('key', 'saas_' . $key)->first();
 
-        return $resolved[$key] = ($setting ? $setting->value : $default);
+        $resolved[$key] = normalize_currency_symbol($key, $setting ? $setting->value : $default);
+        $request->attributes->set('saas_settings_cache', $resolved);
+
+        return $resolved[$key];
     }
 }
 

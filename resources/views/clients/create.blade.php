@@ -3,7 +3,7 @@
     description="Register a new member and get them started."
     :breadcrumbs="[['label' => 'Clients', 'url' => route('clients.index')], ['label' => 'Add Client']]">
 
-    <form method="POST" action="{{ route('clients.store') }}">
+    <form method="POST" action="{{ route('clients.store') }}" data-ajax-form data-ajax-reload>
         @csrf
 
         <div class="grid gap-6 lg:grid-cols-3">

@@ -86,8 +86,8 @@ class LeadController extends Controller
             'phone' => ['required', 'string', 'max:20'],
             'email' => ['nullable', 'email', 'max:255'],
             'source' => ['nullable', 'string', 'max:50'],
-            'interested_plan_id' => ['nullable', 'exists:membership_plans,id'],
-            'assigned_to' => ['nullable', 'exists:users,id'],
+            'interested_plan_id' => ['nullable', gym_exists('membership_plans')],
+            'assigned_to' => ['nullable', gym_exists('users')],
             'status' => ['nullable', 'in:new,contacted,interested,trial,converted,not_interested,lost'],
             'follow_up_date' => ['nullable', 'date'],
             'notes' => ['nullable', 'string'],
@@ -140,8 +140,8 @@ class LeadController extends Controller
             'phone' => ['required', 'string', 'max:20'],
             'email' => ['nullable', 'email', 'max:255'],
             'source' => ['nullable', 'string', 'max:50'],
-            'interested_plan_id' => ['nullable', 'exists:membership_plans,id'],
-            'assigned_to' => ['nullable', 'exists:users,id'],
+            'interested_plan_id' => ['nullable', gym_exists('membership_plans')],
+            'assigned_to' => ['nullable', gym_exists('users')],
             'status' => ['nullable', 'in:new,contacted,interested,trial,converted,not_interested,lost'],
             'follow_up_date' => ['nullable', 'date'],
             'notes' => ['nullable', 'string'],
@@ -169,7 +169,7 @@ class LeadController extends Controller
     {
         abort_unless(auth()->user()->hasPermission('leads.manage'), 403);
 
-        $data = $request->validate(['assigned_to' => ['required', 'exists:users,id']]);
+        $data = $request->validate(['assigned_to' => ['required', gym_exists('users')]]);
 
         $lead->update(['assigned_to' => $data['assigned_to']]);
 

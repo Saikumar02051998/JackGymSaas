@@ -56,11 +56,11 @@ class FollowupController extends Controller
         abort_unless(auth()->user()->hasPermission('followups.create'), 403);
 
         $data = $request->validate([
-            'client_id' => ['required', 'exists:clients,id'],
+            'client_id' => ['required', gym_exists('clients')],
             'follow_up_date' => ['required', 'date'],
             'follow_up_time' => ['nullable'],
             'type' => ['required', 'string', 'max:50'],
-            'staff_id' => ['nullable', 'exists:staff_profiles,id'],
+            'staff_id' => ['nullable', gym_exists('staff_profiles')],
             'notes' => ['nullable', 'string'],
         ]);
 

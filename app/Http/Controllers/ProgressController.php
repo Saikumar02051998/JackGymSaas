@@ -47,7 +47,7 @@ class ProgressController extends Controller
         abort_unless(auth()->user()->hasPermission('progress.manage'), 403);
 
         $data = $request->validate([
-            'client_id' => ['required', 'exists:clients,id'],
+            'client_id' => ['required', gym_exists('clients')],
             'weight' => ['required', 'numeric', 'min:1', 'max:500'],
             'height' => ['nullable', 'numeric', 'min:0', 'max:300'],
             'body_fat' => ['nullable', 'numeric', 'min:0', 'max:100'],

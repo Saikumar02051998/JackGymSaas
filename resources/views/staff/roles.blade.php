@@ -73,7 +73,7 @@
 
         <div>
             <x-card title="{{ isset($editingRole) ? 'Edit Role' : 'Create Role' }}">
-                <form method="POST" action="{{ isset($editingRole) ? route('staff.roles.update', $editingRole) : route('staff.roles.store') }}">
+                <form method="POST" action="{{ isset($editingRole) ? route('staff.roles.update', $editingRole) : route('staff.roles.store') }}" data-ajax-form>
                     @csrf
                     @if (isset($editingRole))
                         @method('PUT')

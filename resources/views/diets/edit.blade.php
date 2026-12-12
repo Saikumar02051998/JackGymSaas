@@ -3,7 +3,7 @@
     description="Update diet plan details."
     :breadcrumbs="[['label' => 'Diet Plans', 'url' => route('diets.index')], ['label' => $diet->name, 'url' => route('diets.show', $diet)], ['label' => 'Edit']]">
 
-    <form method="POST" action="{{ route('diets.update', $diet) }}" x-data="dietForm(@js($diet->meals->map(fn ($m) => $m->only(['meal', 'meal_time', 'food', 'quantity', 'calories', 'protein', 'carbs', 'fat', 'notes', 'sort_order']))->values()))">
+    <form method="POST" action="{{ route('diets.update', $diet) }}" x-data="dietForm(@js($diet->meals->map(fn ($m) => $m->only(['meal', 'meal_time', 'food', 'quantity', 'calories', 'protein', 'carbs', 'fat', 'notes', 'sort_order']))->values()))" data-ajax-form>
         @csrf
         @method('PUT')
 

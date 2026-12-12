@@ -20,7 +20,7 @@
 
     <x-card :padding="false" class="mt-6">
         <div class="flex flex-wrap items-center gap-3 border-b border-ink-100 p-4 dark:border-ink-800">
-            <form method="GET" action="{{ route('saas.payments.index') }}" class="flex flex-1 flex-wrap items-center gap-2">
+            <form method="GET" action="{{ route('saas.payments.index') }}" class="flex flex-1 flex-wrap items-center gap-2" data-ajax-form>
                 <select name="gym_id" class="input w-auto max-w-64">
                     <option value="">All gyms</option>
                     @foreach ($gyms as $gym)

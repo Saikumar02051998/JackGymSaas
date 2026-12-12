@@ -3,7 +3,7 @@
     description="Create a membership package."
     :breadcrumbs="[['label' => 'Memberships', 'url' => route('memberships.index')], ['label' => 'Plans', 'url' => route('memberships.plans.index')], ['label' => 'New Plan']]">
 
-    <form method="POST" action="{{ route('memberships.plans.store') }}" x-data="{ features: [''] }">
+    <form method="POST" action="{{ route('memberships.plans.store') }}" x-data="{ features: [''] }" data-ajax-form>
         @csrf
 
         <div class="grid gap-6 lg:grid-cols-3">

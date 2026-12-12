@@ -150,7 +150,7 @@
         @if (can_manage('inventory.manage'))
             <div>
                 <x-card title="Add Item">
-                    <form method="POST" action="{{ route('inventory.store') }}" class="space-y-3">
+                    <form method="POST" action="{{ route('inventory.store') }}" class="space-y-3" data-ajax-form>
                         @csrf
                         <x-input label="Name" name="name" value="{{ old('name') }}" required />
                         <div class="grid grid-cols-2 gap-3">

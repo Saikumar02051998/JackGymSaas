@@ -190,7 +190,7 @@
                             @endif
 
                             <div class="mt-auto pt-4">
-                                <form method="POST" action="{{ route('client.membership.renew') }}">
+                                <form method="POST" action="{{ route('client.membership.renew') }}" data-ajax-form>
                                     @csrf
                                     <input type="hidden" name="plan_id" value="{{ $plan->id }}">
                                     <x-button type="submit" class="w-full">

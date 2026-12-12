@@ -7,7 +7,7 @@
         $membershipMap = $memberships->mapWithKeys(fn ($m) => [$m->id => (float) $m->final_amount]);
     @endphp
 
-    <form method="GET" action="{{ route('payments.create') }}" id="client-picker">
+    <form method="GET" action="{{ route('payments.create') }}" id="client-picker" data-ajax-form>
         <x-card title="1 · Select Client">
             <x-select label="Client" name="client_id" placeholder="Select a client to continue" x-on:change="$el.closest('form').submit()">
                 <option value="" {{ ! $selectedClient ? 'selected' : '' }}>Select a client...</option>

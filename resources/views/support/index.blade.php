@@ -59,7 +59,10 @@
                                     <td class="px-5 py-4">
                                         <div class="flex items-center gap-2.5">
                                             <x-avatar :user="$ticket->user" size="size-7" />
-                                            <span class="text-ink-600 dark:text-ink-300">{{ $ticket->user?->name }}</span>
+                                            <div>
+                                                <span class="block text-ink-600 dark:text-ink-300">{{ $ticket->user?->name }}</span>
+                                                <span class="block text-xs text-ink-400">{{ $ticket->gym?->name }}</span>
+                                            </div>
                                         </div>
                                     </td>
                                     <td class="px-5 py-4">

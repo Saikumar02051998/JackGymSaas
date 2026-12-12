@@ -3,7 +3,7 @@
     description="Give a bonus to all staff or specific members."
     :breadcrumbs="[['label' => 'Staff', 'url' => route('staff.index')], ['label' => 'Salaries', 'url' => route('staff.salaries.index')], ['label' => 'Staff Bonus']]">
 
-    <form method="POST" action="{{ route('staff.salaries.bonus.apply') }}" x-data="{ scope: '{{ old('scope', 'all') }}' }">
+    <form method="POST" action="{{ route('staff.salaries.bonus.apply') }}" x-data="{ scope: '{{ old('scope', 'all') }}' }" data-ajax-form>
         @csrf
 
         <div class="grid gap-6 lg:grid-cols-3">

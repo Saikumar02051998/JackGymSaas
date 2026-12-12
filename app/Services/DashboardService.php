@@ -102,18 +102,19 @@ class DashboardService
         $revenue = [];
         $expenses = [];
 
+        // Group in PHP so the query works on MySQL and SQLite.
         $revenueRows = Payment::where('gym_id', $gymId)->where('status', 'success')
             ->where('payment_date', '>=', $start->toDateString())
-            ->selectRaw("DATE_FORMAT(payment_date, '%Y-%m') as ym, SUM(final_amount) as total")
-            ->groupBy('ym')
-            ->pluck('total', 'ym')
+            ->get(['payment_date', 'final_amount'])
+            ->groupBy(fn ($row) => Carbon::parse($row->payment_date)->format('Y-m'))
+            ->map(fn ($rows) => (float) $rows->sum('final_amount'))
             ->all();
 
         $expenseRows = Expense::where('gym_id', $gymId)
             ->where('expense_date', '>=', $start->toDateString())
-            ->selectRaw("DATE_FORMAT(expense_date, '%Y-%m') as ym, SUM(amount) as total")
-            ->groupBy('ym')
-            ->pluck('total', 'ym')
+            ->get(['expense_date', 'amount'])
+            ->groupBy(fn ($row) => Carbon::parse($row->expense_date)->format('Y-m'))
+            ->map(fn ($rows) => (float) $rows->sum('amount'))
             ->all();
 
         for ($i = $months - 1; $i >= 0; $i--) {

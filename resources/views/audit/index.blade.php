@@ -4,7 +4,7 @@
     :breadcrumbs="[['label' => 'Audit Logs']]">
 
     <x-card title="Audit Logs">
-        <form method="GET" action="{{ route('audit.index') }}" class="mb-4 grid gap-3 border-b border-ink-100 pb-4 dark:border-ink-800 sm:grid-cols-2 lg:grid-cols-4">
+        <form method="GET" action="{{ route('audit.index') }}" class="mb-4 grid gap-3 border-b border-ink-100 pb-4 dark:border-ink-800 sm:grid-cols-2 lg:grid-cols-4" data-ajax-form>
             <x-select label="Module" name="module">
                 <option value="all">All modules</option>
                 @foreach ($modules as $module)

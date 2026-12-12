@@ -196,6 +196,49 @@
         visibility: hidden;
     }
 
+    #spa-progress {
+        position: fixed;
+        inset: 0 0 auto 0;
+        z-index: 120;
+        height: 2px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+    }
+
+    #spa-progress.is-active {
+        opacity: 1;
+    }
+
+    #spa-progress .spa-progress__bar {
+        display: block;
+        height: 100%;
+        width: 100%;
+        transform: scaleX(0);
+        transform-origin: left center;
+        background: linear-gradient(90deg, var(--color-gold-300), var(--color-gold-500));
+        transition: transform 0.35s ease;
+    }
+
+    #spa-progress.is-done .spa-progress__bar {
+        transition: transform 0.12s ease;
+    }
+
+    main[data-spa-main].spa-enter {
+        animation: spaContentIn 0.2s ease-out;
+    }
+
+    @keyframes spaContentIn {
+        from {
+            opacity: 0;
+            transform: translateY(4px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
     .loader-dots {
         @apply flex items-center gap-1.5;
     }
@@ -419,6 +462,27 @@
         box-shadow: none !important;
         border-radius: 0 !important;
         background: #fff !important;
+    }
+
+    /* Printed invoices always use dark ink on white paper. */
+    .print-sheet,
+    .print-sheet * {
+        color: #111827 !important;
+        border-color: #d1d5db !important;
+    }
+
+    .print-sheet .text-red-500 {
+        color: #b91c1c !important;
+    }
+
+    .print-sheet thead th,
+    .print-sheet .bg-ink-50,
+    .print-sheet .bg-ink-800 {
+        background: #f3f4f6 !important;
+    }
+
+    .print-sheet .bg-emerald-500\/10 {
+        background: #ecfdf5 !important;
     }
 
     .print-sheet .print-avoid-break,

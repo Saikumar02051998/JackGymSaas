@@ -9,14 +9,14 @@
                 <x-icon name="pencil" class="size-4" />
                 Edit
             </a>
-            <form method="POST" action="{{ route('diets.toggle', $diet) }}" class="inline">
+            <form method="POST" action="{{ route('diets.toggle', $diet) }}" class="inline" data-ajax-form>
                 @csrf
                 <x-button type="submit" variant="outline" size="sm">
                     <x-icon name="refresh" class="size-4" />
                     {{ $diet->status === 'active' ? 'Set Draft' : 'Activate' }}
                 </x-button>
             </form>
-            <form method="POST" action="{{ route('diets.destroy', $diet) }}"
+            <form method="POST" action="{{ route('diets.destroy', $diet) }}" data-ajax-form
                   x-data x-on:submit.prevent="$dispatch('confirm-ask', { action: $el, options: { title: 'Delete plan?', message: 'This will permanently delete this diet plan.', confirmText: 'Delete' } })">
                 @csrf
                 @method('DELETE')

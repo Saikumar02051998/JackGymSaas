@@ -62,7 +62,7 @@ class SalaryController extends Controller
         abort_unless(auth()->user()->hasPermission('salary.manage'), 403);
 
         $data = $request->validate([
-            'staff_id' => ['required', 'exists:staff_profiles,id'],
+            'staff_id' => ['required', gym_exists('staff_profiles')],
             'period' => ['required', 'string', 'max:20'],
             'basic' => ['nullable', 'numeric', 'min:0'],
             'allowances' => ['nullable', 'numeric', 'min:0'],
@@ -82,7 +82,7 @@ class SalaryController extends Controller
         abort_unless(auth()->user()->hasPermission('salary.manage'), 403);
 
         $data = $request->validate([
-            'staff_id' => ['required', 'exists:staff_profiles,id'],
+            'staff_id' => ['required', gym_exists('staff_profiles')],
             'period' => ['required', 'string', 'max:20'],
             'basic' => ['nullable', 'numeric', 'min:0'],
             'allowances' => ['nullable', 'numeric', 'min:0'],
@@ -123,7 +123,7 @@ class SalaryController extends Controller
         $data = $request->validate([
             'scope' => ['required', 'in:all,selected'],
             'staff_ids' => ['nullable', 'array'],
-            'staff_ids.*' => ['integer', 'exists:staff_profiles,id'],
+            'staff_ids.*' => ['integer', gym_exists('staff_profiles')],
             'period' => ['required', 'string', 'max:20'],
             'amount' => ['required', 'numeric', 'min:0'],
             'notes' => ['nullable', 'string'],

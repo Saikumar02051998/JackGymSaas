@@ -41,7 +41,7 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('password.email') }}" class="card mt-8 animate-slide-up">
+            <form method="POST" action="{{ route('password.email') }}" class="card mt-8 animate-slide-up" data-ajax-form>
                 @csrf
                 <div class="card-body space-y-5">
                     <div>

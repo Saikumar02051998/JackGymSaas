@@ -5,7 +5,7 @@
 
     <div class="mx-auto max-w-2xl">
         <x-card>
-            <form method="POST" action="{{ route('saas.plans.store') }}" class="space-y-4">
+            <form method="POST" action="{{ route('saas.plans.store') }}" class="space-y-4" data-ajax-form>
                 @csrf
 
                 <x-input label="Plan name" name="name" value="{{ old('name') }}" required />

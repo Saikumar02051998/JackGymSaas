@@ -32,6 +32,9 @@ class Menu
                 ['route' => 'saas.plans.index', 'label' => 'Subscription Plans', 'icon' => 'identification'],
                 ['route' => 'saas.payments.index', 'label' => 'Payments', 'icon' => 'banknotes'],
             ],
+            'support' => [
+                ['route' => 'support.index', 'label' => 'Support Tickets', 'icon' => 'support'],
+            ],
             'system' => [
                 ['route' => 'saas.settings.index', 'label' => 'Settings', 'icon' => 'settings'],
             ],

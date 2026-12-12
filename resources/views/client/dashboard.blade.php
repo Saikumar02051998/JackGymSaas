@@ -90,10 +90,34 @@
                     </div>
                     <div class="flex-1">
                         <p class="text-sm font-bold text-ink-900 dark:text-white">No check-in yet today</p>
-                        <p class="text-xs text-ink-400">Present your membership card at reception on your next visit.</p>
+                        <p class="text-xs text-ink-400">Check in when you reach the gym. Check out when you leave.</p>
                     </div>
                 </div>
             @endif
+
+            <div class="mt-4">
+                @if (! $todayAttendance || ! $todayAttendance->check_in)
+                    <form method="POST" action="{{ route('client.attendance.check-in') }}" data-ajax-form>
+                        @csrf
+                        <button type="submit" class="btn-primary w-full justify-center">
+                            <x-icon name="check" class="size-4" />
+                            Check in now
+                        </button>
+                    </form>
+                @elseif (! $todayAttendance->check_out)
+                    <form method="POST" action="{{ route('client.attendance.check-out') }}" data-ajax-form>
+                        @csrf
+                        <button type="submit" class="btn-dark w-full justify-center">
+                            <x-icon name="logout" class="size-4" />
+                            Check out now
+                        </button>
+                    </form>
+                @else
+                    <p class="rounded-xl bg-emerald-500/10 px-4 py-3 text-center text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                        Your visit is complete for today. See you next time!
+                    </p>
+                @endif
+            </div>
         </x-card>
 
         <x-card title="Announcements">

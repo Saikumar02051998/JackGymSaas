@@ -87,8 +87,8 @@ class PaymentController extends Controller
         abort_unless(auth()->user()->hasPermission('payments.create'), 403);
 
         $data = $request->validate([
-            'client_id' => ['required', 'exists:clients,id'],
-            'membership_id' => ['nullable', 'exists:memberships,id'],
+            'client_id' => ['required', gym_exists('clients')],
+            'membership_id' => ['nullable', gym_exists('memberships')],
             'amount' => ['required', 'numeric', 'min:0'],
             'discount' => ['nullable', 'numeric', 'min:0'],
             'payment_method' => ['required', 'in:cash,upi,card,neft,cheque,razorpay,wallet'],
@@ -178,7 +178,7 @@ class PaymentController extends Controller
         abort_unless(auth()->user()->hasPermission('payments.verify'), 403);
 
         $data = $request->validate([
-            'payment_id' => ['required', 'exists:payments,id'],
+            'payment_id' => ['required', gym_exists('payments')],
             'razorpay_payment_id' => ['required', 'string'],
             'razorpay_order_id' => ['required', 'string'],
             'razorpay_signature' => ['required', 'string'],
@@ -254,7 +254,7 @@ class PaymentController extends Controller
     public function webhook(Request $request)
     {
         $payload = $request->getContent();
-        $signature = $request->header('X-Razorpay-Signature');
+        $signature = (string) $request->header('X-Razorpay-Signature');
 
         if (! $this->razorpay->verifyWebhookSignature($payload, $signature)) {
             return response()->json(['status' => 'invalid signature'], 400);

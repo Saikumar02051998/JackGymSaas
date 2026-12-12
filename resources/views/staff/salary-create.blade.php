@@ -15,7 +15,7 @@
         ]]);
     @endphp
 
-    <form method="POST" action="{{ route('staff.salaries.pay') }}" x-data="salaryForm(@js($staffData), '{{ old('period', $defaultPeriod) }}')">
+    <form method="POST" action="{{ route('staff.salaries.pay') }}" x-data="salaryForm(@js($staffData), '{{ old('period', $defaultPeriod) }}')" data-ajax-form>
         @csrf
 
         <div class="grid gap-6 lg:grid-cols-3">

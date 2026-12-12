@@ -39,7 +39,7 @@ class DietController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'client_id' => ['required', 'exists:clients,id'],
+            'client_id' => ['required', gym_exists('clients')],
             'name' => ['required', 'string', 'max:255'],
             'goal' => ['nullable', 'string', 'max:255'],
             'start_date' => ['nullable', 'date'],
@@ -100,7 +100,7 @@ class DietController extends Controller
     public function update(Request $request, DietPlan $diet)
     {
         $data = $request->validate([
-            'client_id' => ['required', 'exists:clients,id'],
+            'client_id' => ['required', gym_exists('clients')],
             'name' => ['required', 'string', 'max:255'],
             'goal' => ['nullable', 'string', 'max:255'],
             'start_date' => ['nullable', 'date'],

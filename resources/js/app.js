@@ -1,6 +1,7 @@
 import './bootstrap';
 import Alpine from 'alpinejs';
 import Chart from 'chart.js/auto';
+import { initSpaNavigation } from './spa';
 
 window.Alpine = Alpine;
 window.Chart = Chart;
@@ -52,14 +53,20 @@ Alpine.store('notifications', {
 
     init() {
         this.refresh();
-        this.interval = setInterval(() => this.refresh(), 15000);
+        this.interval = setInterval(() => {
+            if (!document.hidden && navigator.onLine !== false) this.refresh();
+        }, 15000);
         document.addEventListener('visibilitychange', () => {
             clearInterval(this.interval);
             if (!document.hidden) {
                 this.refresh();
-                this.interval = setInterval(() => this.refresh(), 15000);
+                this.interval = setInterval(() => {
+                    if (!document.hidden && navigator.onLine !== false) this.refresh();
+                }, 15000);
             }
         });
+        // Reconnected after a dropped connection: catch up at once.
+        window.addEventListener('online', () => this.refresh());
     },
 
     async refresh() {
@@ -128,6 +135,8 @@ document.addEventListener('alpine:init', () => {
             try {
                 if (typeof this.action === 'function') {
                     await this.action();
+                } else if (this.action instanceof HTMLFormElement && this.action.hasAttribute('data-ajax-form') && window.JackPageForm) {
+                    window.JackPageForm.submit(this.action);
                 } else if (this.action instanceof HTMLFormElement && this.action.hasAttribute('data-ajax')) {
                     await window.JackAjax.submitForm(this.action);
                 } else if (this.action) {
@@ -164,7 +173,7 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('chart', (element) => ({
         instance: null,
         init() {
-            if (!element || !element.dataset.chart) return;
+            if (this.instance || !element || !element.dataset.chart) return;
             const config = JSON.parse(element.dataset.chart);
             const defaults = {
                 responsive: true,
@@ -194,6 +203,12 @@ document.addEventListener('alpine:init', () => {
                 },
             };
             this.instance = new Chart(this.$el, { ...config, options: { ...defaults, ...config.options } });
+        },
+        destroy() {
+            if (this.instance) {
+                this.instance.destroy();
+                this.instance = null;
+            }
         },
     }));
 
@@ -460,6 +475,180 @@ window.JackAjax = (() => {
 
     return { request, submitForm, swapContainers, refreshAfter };
 })();
+
+// ---------------------------------------------------------------------------
+// Page forms: submit create/edit forms with fetch, keep the SPA shell and show
+// field errors inline. Opt in with <form data-ajax-form>.
+// ---------------------------------------------------------------------------
+(() => {
+    const csrfToken = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
+    const INVALID = ['!border-red-500', 'focus:!ring-red-400'];
+
+    const nameSelector = (name) => `[name="${String(name).replace(/"/g, '\\"')}"]`;
+
+    function findField(form, name) {
+        const base = String(name).replace(/\[\]$/, '');
+        return form.querySelector(nameSelector(name))
+            || form.querySelector(nameSelector(name + '[]'))
+            || form.querySelector(nameSelector(base + '[]'));
+    }
+
+    function errorNode(form, name) {
+        const key = String(name).replace(/\[\]$/, '');
+        return Array.from(form.querySelectorAll('[data-form-error]'))
+            .find((el) => el.getAttribute('data-form-error') === key);
+    }
+
+    function clearErrors(form) {
+        form.querySelectorAll('[data-form-error]').forEach((el) => {
+            el.textContent = '';
+            el.hidden = true;
+        });
+        form.querySelectorAll('[aria-invalid="true"]').forEach((el) => {
+            el.removeAttribute('aria-invalid');
+            el.classList.remove(...INVALID);
+        });
+    }
+
+    function showErrors(form, errors) {
+        let first = null;
+
+        Object.entries(errors || {}).forEach(([name, messages]) => {
+            const message = Array.isArray(messages) ? messages[0] : messages;
+            const field = findField(form, name);
+
+            if (field) {
+                field.classList.add(...INVALID);
+                field.setAttribute('aria-invalid', 'true');
+                if (!first) first = field;
+            }
+
+            const node = errorNode(form, name);
+            if (node) {
+                node.textContent = message;
+                node.hidden = false;
+            }
+        });
+
+        if (first) {
+            first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            if (typeof first.focus === 'function') first.focus({ preventScroll: true });
+        }
+    }
+
+    async function submit(form) {
+        if (form.dataset.submitting === '1') return;
+
+        form.dataset.submitting = '1';
+        clearErrors(form);
+
+        const buttons = Array.from(form.querySelectorAll('button[type="submit"], input[type="submit"]'));
+        buttons.forEach((btn) => { btn.disabled = true; });
+
+        try {
+            const method = (form.getAttribute('method') || 'POST').toUpperCase();
+
+            // GET forms (filters, reports, pickers): open the new URL in the SPA.
+            if (method === 'GET') {
+                const url = new URL(form.action, window.location.origin);
+                const params = new URLSearchParams(new FormData(form));
+                params.forEach((value, key) => { if (value === '') params.delete(key); });
+                url.search = params.toString();
+
+                if (window.JackSpa) {
+                    window.JackSpa.visit(url.href);
+                } else {
+                    window.location.href = url.href;
+                }
+                return;
+            }
+
+            const res = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': csrfToken(),
+                },
+                credentials: 'same-origin',
+                redirect: 'follow',
+            });
+
+            if (res.status === 401) {
+                window.location.reload();
+                return;
+            }
+
+            // Not a JSON answer (a download or another non-AJAX response):
+            // let the browser post the form the normal way.
+            if (!(res.headers.get('content-type') || '').includes('application/json')) {
+                form.removeAttribute('data-ajax-form');
+                form.dataset.submitting = '';
+                form.submit();
+                return;
+            }
+
+            const body = await res.json();
+
+            if (res.status === 422) {
+                showErrors(form, body.errors);
+                window.toast?.(body.message || 'Please correct the highlighted fields.', 'error');
+                return;
+            }
+
+            if (!res.ok) {
+                window.toast?.(body.message || `Request failed (${res.status}).`, 'error');
+                return;
+            }
+
+            window.toast?.(body.message || 'Saved.', 'success');
+
+            const target = body.redirect;
+
+            // Some pages add styles or scripts to <head> (a partial swap cannot).
+            if (target && form.hasAttribute('data-ajax-reload')) {
+                window.location.href = target;
+                return;
+            }
+
+            if (target) {
+                const samePage = target.split('#')[0] === window.location.href.split('#')[0];
+
+                if (samePage) {
+                    window.JackSpa ? window.JackSpa.refresh() : window.location.reload();
+                } else if (window.JackSpa) {
+                    window.JackSpa.visit(target);
+                } else {
+                    window.location.href = target;
+                }
+            } else if (window.JackSpa) {
+                window.JackSpa.refresh();
+            }
+        } catch (err) {
+            window.toast?.('Network error. Please check your connection and try again.', 'error');
+        } finally {
+            form.dataset.submitting = '';
+            buttons.forEach((btn) => { btn.disabled = false; });
+        }
+    }
+
+    document.addEventListener('submit', (e) => {
+        const form = e.target;
+        if (!(form instanceof HTMLFormElement) || e.defaultPrevented) return;
+        if (!form.hasAttribute('data-ajax-form')) return;
+
+        e.preventDefault();
+        submit(form);
+    });
+
+    // The confirm dialog uses this to submit a delete form without its own
+    // submit listener firing a second confirm prompt.
+    window.JackPageForm = { submit };
+})();
+
+// SPA-style navigation: swap the page area for internal links instead of a full load.
+initSpaNavigation();
 
 // Page loading indicator: full-screen overlay that stays visible while a page
 // navigates and until the target page has fully loaded.

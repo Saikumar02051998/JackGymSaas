@@ -65,7 +65,7 @@
 
         <div class="lg:col-span-2">
             <x-card title="Personal Information">
-                <form action="{{ route('client.profile.update') }}" method="POST" class="space-y-5">
+                <form action="{{ route('client.profile.update') }}" method="POST" class="space-y-5" data-ajax-form data-ajax-reload>
                     @csrf
                     @method('PUT')
 

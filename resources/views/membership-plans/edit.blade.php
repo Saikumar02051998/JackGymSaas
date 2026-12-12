@@ -3,7 +3,7 @@
     description="Update {{ $plan->name }}."
     :breadcrumbs="[['label' => 'Memberships', 'url' => route('memberships.index')], ['label' => 'Plans', 'url' => route('memberships.plans.index')], ['label' => 'Edit']]">
 
-    <form method="POST" action="{{ route('memberships.plans.update', $plan) }}" x-data="{ features: @js(old('features', $plan->features ?? [''])) }">
+    <form method="POST" action="{{ route('memberships.plans.update', $plan) }}" x-data="{ features: @js(old('features', $plan->features ?? [''])) }" data-ajax-form>
         @csrf
         @method('PUT')
 

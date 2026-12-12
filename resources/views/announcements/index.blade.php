@@ -48,7 +48,7 @@
                                             </summary>
                                             <div class="absolute right-0 top-9 z-20 w-80 rounded-2xl border border-ink-100 bg-white p-5 shadow-xl dark:border-ink-800 dark:bg-night-900">
                                                 <p class="mb-3 text-sm font-bold text-ink-900 dark:text-white">Edit announcement</p>
-                                                <form method="POST" action="{{ route('announcements.update', $announcement) }}" class="space-y-3">
+                                                <form method="POST" action="{{ route('announcements.update', $announcement) }}" class="space-y-3" data-ajax-form>
                                                     @csrf
                                                     @method('PUT')
                                                     <x-input label="Title" name="title" value="{{ old('title', $announcement->title) }}" required />
@@ -102,7 +102,7 @@
         @if (can_manage('announcements.manage'))
             <div>
                 <x-card title="New Announcement">
-                    <form method="POST" action="{{ route('announcements.store') }}" class="space-y-4">
+                    <form method="POST" action="{{ route('announcements.store') }}" class="space-y-4" data-ajax-form>
                         @csrf
                         <x-input label="Title" name="title" value="{{ old('title') }}" required />
                         <x-field label="Message" name="message">

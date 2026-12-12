@@ -53,21 +53,21 @@ Route::get('/', [AuthController::class, 'showLogin'])->name('home');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 
     if (is_saas()) {
         Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-        Route::post('/register', [AuthController::class, 'register']);
+        Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
         Route::get('/register/verify', [AuthController::class, 'showVerifyEmail'])->name('register.verify');
-        Route::post('/register/verify', [AuthController::class, 'verifyEmail']);
-        Route::post('/register/verify/resend', [AuthController::class, 'resendVerification'])->name('register.verify.resend');
+        Route::post('/register/verify', [AuthController::class, 'verifyEmail'])->middleware('throttle:10,1');
+        Route::post('/register/verify/resend', [AuthController::class, 'resendVerification'])->name('register.verify.resend')->middleware('throttle:5,1');
     }
 
     Route::get('/forgot-password', [PasswordController::class, 'showForgot'])->name('password.request');
-    Route::post('/forgot-password', [PasswordController::class, 'sendResetLink'])->name('password.email');
+    Route::post('/forgot-password', [PasswordController::class, 'sendResetLink'])->name('password.email')->middleware('throttle:5,1');
     Route::get('/forgot-password/otp', [PasswordController::class, 'showOtp'])->name('password.otp');
-    Route::post('/forgot-password/otp', [PasswordController::class, 'verifyOtp']);
-    Route::post('/forgot-password/otp/resend', [PasswordController::class, 'resendOtp'])->name('password.otp.resend');
+    Route::post('/forgot-password/otp', [PasswordController::class, 'verifyOtp'])->middleware('throttle:10,1');
+    Route::post('/forgot-password/otp/resend', [PasswordController::class, 'resendOtp'])->name('password.otp.resend')->middleware('throttle:5,1');
     Route::get('/reset-password', [PasswordController::class, 'showReset'])->name('password.reset');
     Route::post('/reset-password', [PasswordController::class, 'resetPassword'])->name('password.update');
 });
@@ -90,6 +90,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/membership', [ClientMembershipController::class, 'show'])->name('membership');
         Route::post('/membership/renew', [ClientMembershipController::class, 'renew'])->name('membership.renew');
         Route::get('/attendance', [ClientAttendanceController::class, 'index'])->name('attendance');
+        Route::post('/attendance/check-in', [ClientAttendanceController::class, 'checkIn'])->name('attendance.check-in');
+        Route::post('/attendance/check-out', [ClientAttendanceController::class, 'checkOut'])->name('attendance.check-out');
         Route::get('/workouts', [ClientWorkoutController::class, 'index'])->name('workouts');
         Route::get('/diets', [ClientDietController::class, 'index'])->name('diets');
         Route::get('/progress', [ClientProgressController::class, 'index'])->name('progress');
@@ -431,9 +433,9 @@ if (is_saas()) {
 }
 
 Route::prefix('api')->group(function () {
-    Route::post('/payments/webhook', [PaymentController::class, 'webhook'])->name('payments.webhook');
+    Route::post('/payments/webhook', [PaymentController::class, 'webhook'])->name('payments.webhook')->middleware('throttle:120,1');
 
     if (is_saas()) {
-        Route::post('/payments/saas-webhook', [SubscriptionController::class, 'webhook'])->name('payments.saas-webhook');
+        Route::post('/payments/saas-webhook', [SubscriptionController::class, 'webhook'])->name('payments.saas-webhook')->middleware('throttle:120,1');
     }
 });

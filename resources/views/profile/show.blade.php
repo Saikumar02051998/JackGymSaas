@@ -69,7 +69,7 @@
 
         <div class="lg:col-span-2">
             <x-card title="Edit Profile">
-                <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
+                <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data" class="space-y-5" data-ajax-form data-ajax-reload>
                     @csrf
                     @method('PUT')
 

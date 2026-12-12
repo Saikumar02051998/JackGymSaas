@@ -110,7 +110,9 @@ class StaffController extends Controller
             return $user;
         });
 
-        return redirect()->route('staff.show', $user)->with('success', 'Staff member created.');
+        return redirect()->route('staff.show', $user)
+            ->with('success', 'Staff member created.')
+            ->with('staff_password', $data['password']);
     }
 
     public function show(User $user)
@@ -163,13 +165,20 @@ class StaffController extends Controller
         ]);
 
         DB::transaction(function () use ($user, $data) {
-            $user->update([
+            $attributes = [
                 'name' => $data['name'],
                 'email' => $data['email'],
                 'phone' => $data['phone'] ?? null,
                 'status' => $data['status'] ?? $user->status,
-                'password' => $data['password'] ?? $user->password,
-            ]);
+            ];
+
+            // Only touch the password when a new one is given. Sending the
+            // stored hash back through the model hashes it a second time.
+            if (! empty($data['password'])) {
+                $attributes['password'] = $data['password'];
+            }
+
+            $user->update($attributes);
 
             $user->roles()->sync([$data['role_id']]);
 

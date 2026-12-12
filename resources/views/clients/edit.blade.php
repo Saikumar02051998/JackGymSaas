@@ -3,7 +3,7 @@
     description="Update {{ $client->display_name }}'s details."
     :breadcrumbs="[['label' => 'Clients', 'url' => route('clients.index')], ['label' => $client->display_name, 'url' => route('clients.show', $client)], ['label' => 'Edit']]">
 
-    <form method="POST" action="{{ route('clients.update', $client) }}">
+    <form method="POST" action="{{ route('clients.update', $client) }}" data-ajax-form>
         @csrf
         @method('PUT')
 

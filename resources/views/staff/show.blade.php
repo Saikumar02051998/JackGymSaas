@@ -12,6 +12,54 @@
         @endif
     </x-slot>
 
+    @if (session('staff_password'))
+        @php
+            $credential = $user->email ?? $user->phone;
+            $loginUrl = rtrim(route('login'), '/');
+        @endphp
+
+        <div class="mb-6 rounded-2xl border-2 border-gold-400/60 bg-gold-400/10 p-6" x-data="{ show: true }" x-show="show">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+                <div class="flex items-start gap-3">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gold-500 text-ink-950">
+                        <x-icon name="identification" class="size-5" />
+                    </span>
+                    <div>
+                        <h2 class="text-lg font-bold text-ink-900 dark:text-white">Staff login credentials</h2>
+                        <p class="mt-0.5 text-sm text-ink-500 dark:text-ink-400">Share these details with the staff member so they can log in.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button"
+                            x-data="{ copied: false }"
+                            x-on:click="navigator.clipboard.writeText(@js('Login URL: ' . $loginUrl . PHP_EOL . 'Username: ' . $credential . PHP_EOL . 'Password: ' . session('staff_password'))).then(() => { copied = true; setTimeout(() => copied = false, 2000); })"
+                            class="btn-primary btn-sm">
+                        <x-icon name="check" class="size-4" x-show="copied" x-cloak />
+                        <x-icon name="document-text" class="size-4" x-show="!copied" />
+                        <span x-text="copied ? 'Copied!' : 'Copy all'"></span>
+                    </button>
+                    <button type="button" @click="show = false" class="btn-ghost btn-sm" title="Dismiss">
+                        <x-icon name="x" class="size-4" />
+                    </button>
+                </div>
+            </div>
+            <div class="mt-4 grid gap-4 sm:grid-cols-3">
+                <div class="rounded-xl border border-gold-400/40 bg-white p-4 dark:bg-ink-900">
+                    <p class="text-xs font-bold uppercase tracking-wider text-ink-400">Login URL</p>
+                    <p class="mt-1 truncate font-mono text-sm font-semibold text-ink-900 dark:text-white">{{ $loginUrl }}</p>
+                </div>
+                <div class="rounded-xl border border-gold-400/40 bg-white p-4 dark:bg-ink-900">
+                    <p class="text-xs font-bold uppercase tracking-wider text-ink-400">Username (email or phone)</p>
+                    <p class="mt-1 truncate font-mono text-sm font-semibold text-ink-900 dark:text-white">{{ $credential }}</p>
+                </div>
+                <div class="rounded-xl border border-gold-400/40 bg-white p-4 dark:bg-ink-900">
+                    <p class="text-xs font-bold uppercase tracking-wider text-ink-400">Password</p>
+                    <p class="mt-1 font-mono text-sm font-bold text-gold-600 dark:text-gold-400">{{ session('staff_password') }}</p>
+                </div>
+            </div>
+        </div>
+    @endif
+
     @php $profile = $user->staffProfile; @endphp
 
     <x-card>

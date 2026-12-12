@@ -12,7 +12,7 @@
             @if ($gym->logo)
                 <img src="{{ asset('storage/' . $gym->logo) }}" alt="{{ $gym->name }}" class="mb-4 size-16 rounded-xl object-cover">
             @endif
-            <form method="POST" action="{{ route('settings.update') }}" enctype="multipart/form-data" class="space-y-4">
+            <form method="POST" action="{{ route('settings.update') }}" enctype="multipart/form-data" class="space-y-4" data-ajax-form data-ajax-reload>
                 @csrf
                 @method('PUT')
 
@@ -72,7 +72,7 @@
         @if (can_manage('settings.manage'))
             <x-card title="Salary Rules">
                 <p class="mb-4 text-xs text-ink-400">Control how staff salaries and leave deductions are calculated.</p>
-                <form method="POST" action="{{ route('settings.salary-rules') }}" class="space-y-4">
+                <form method="POST" action="{{ route('settings.salary-rules') }}" class="space-y-4" data-ajax-form>
                     @csrf
 
                     <div>
@@ -140,7 +140,7 @@
                         <x-badge color="amber">Razorpay not configured</x-badge>
                     @endif
                 </div>
-                <form method="POST" action="{{ route('settings.payment-gateway') }}" class="space-y-4">
+                <form method="POST" action="{{ route('settings.payment-gateway') }}" class="space-y-4" data-ajax-form>
                     @csrf
 
                     <x-input label="Razorpay Key ID" name="key_id" value="{{ old('key_id', (string) gym_setting('razorpay_key_id')) }}" autocomplete="off" help="Saved per gym; leave blank to keep current" />

@@ -3,7 +3,7 @@
     description="Update {{ $user->name }}'s details."
     :breadcrumbs="[['label' => 'Staff', 'url' => route('staff.index')], ['label' => $user->name, 'url' => route('staff.show', $user)], ['label' => 'Edit']]">
 
-    <form method="POST" action="{{ route('staff.update', $user) }}">
+    <form method="POST" action="{{ route('staff.update', $user) }}" data-ajax-form>
         @csrf
         @method('PUT')
 

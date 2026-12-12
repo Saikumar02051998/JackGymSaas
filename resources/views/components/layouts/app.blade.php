@@ -23,7 +23,11 @@ $notifications = auth()->user()->notifications()->latest()->limit(8)->get();
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
-<body x-data="{ sidebarOpen: false, mobileOpen: false, profileOpen: false }" x-init="$store.theme.init()">
+<body data-spa-layout="app:{{ auth()->id() }}" x-data="{ sidebarOpen: false, mobileOpen: false, profileOpen: false }" x-init="$store.theme.init()">
+
+    <div id="spa-progress" aria-hidden="true">
+        <span class="spa-progress__bar"></span>
+    </div>
 
     <div id="page-loader" aria-hidden="true">
         <div class="loader-dots" role="status" aria-label="Loading">
@@ -49,7 +53,7 @@ $notifications = auth()->user()->notifications()->latest()->limit(8)->get();
         <div class="flex min-h-screen flex-1 flex-col lg:pl-72">
             <x-app.topbar :unread-count="$unreadCount" :notifications="$notifications" />
 
-            <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+            <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8" data-spa-main>
                 @if ($breadcrumbs)
                     <nav class="mb-4 flex items-center gap-1.5 text-xs text-ink-400">
                         <a href="{{ $user->homeRoute() }}" class="transition-colors hover:text-gold-600">Home</a>
@@ -124,6 +128,6 @@ $notifications = auth()->user()->notifications()->latest()->limit(8)->get();
         </script>
     @endif
 
-    @stack('scripts')
+    <div id="spa-page-scripts">@stack('scripts')</div>
 </body>
 </html>

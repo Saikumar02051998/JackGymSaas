@@ -3,7 +3,7 @@
     description="Create a diet plan for a client."
     :breadcrumbs="[['label' => 'Diet Plans', 'url' => route('diets.index')], ['label' => 'New Diet Plan']]">
 
-    <form method="POST" action="{{ route('diets.store') }}" x-data="dietForm()">
+    <form method="POST" action="{{ route('diets.store') }}" x-data="dietForm()" data-ajax-form>
         @csrf
 
         <div class="grid gap-6 lg:grid-cols-3">

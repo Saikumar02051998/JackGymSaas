@@ -156,6 +156,8 @@ class RolesAndPermissionsSeeder extends Seeder
                     'saas.payments.refund',
                     'saas.settings.view',
                     'saas.settings.manage',
+                    'support.view',
+                    'support.reply',
                 ],
             ],
         ];

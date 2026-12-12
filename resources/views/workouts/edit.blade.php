@@ -3,7 +3,7 @@
     description="Update workout plan details."
     :breadcrumbs="[['label' => 'Workout Plans', 'url' => route('workouts.index')], ['label' => $workout->name, 'url' => route('workouts.show', $workout)], ['label' => 'Edit']]">
 
-    <form method="POST" action="{{ route('workouts.update', $workout) }}" x-data="workoutForm(@js($workout->exercises->map(fn ($e) => $e->only(['day_of_week', 'exercise', 'muscle_group', 'sets', 'reps', 'weight', 'duration_minutes', 'rest_seconds', 'instructions', 'sort_order']))->values()))">
+    <form method="POST" action="{{ route('workouts.update', $workout) }}" x-data="workoutForm(@js($workout->exercises->map(fn ($e) => $e->only(['day_of_week', 'exercise', 'muscle_group', 'sets', 'reps', 'weight', 'duration_minutes', 'rest_seconds', 'instructions', 'sort_order']))->values()))" data-ajax-form>
         @csrf
         @method('PUT')
 

@@ -50,7 +50,7 @@ class AttendanceController extends Controller
         abort_unless(auth()->user()->hasPermission('attendance.manage'), 403);
 
         $data = $request->validate([
-            'client_id' => ['required', 'exists:clients,id'],
+            'client_id' => ['required', gym_exists('clients')],
             'source' => ['nullable', 'string', 'in:manual,reception,member_id'],
             'notes' => ['nullable', 'string'],
         ]);
@@ -71,7 +71,7 @@ class AttendanceController extends Controller
         abort_unless(auth()->user()->hasPermission('attendance.manage'), 403);
 
         $data = $request->validate([
-            'client_id' => ['required', 'exists:clients,id'],
+            'client_id' => ['required', gym_exists('clients')],
         ]);
 
         $client = Client::findOrFail($data['client_id']);

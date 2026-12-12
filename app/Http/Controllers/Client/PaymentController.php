@@ -91,7 +91,7 @@ class PaymentController extends Controller
     public function verify(Request $request)
     {
         $data = $request->validate([
-            'payment_id' => ['required', 'exists:payments,id'],
+            'payment_id' => ['required', gym_exists('payments')],
             'razorpay_payment_id' => ['required', 'string'],
             'razorpay_order_id' => ['required', 'string'],
             'razorpay_signature' => ['required', 'string'],

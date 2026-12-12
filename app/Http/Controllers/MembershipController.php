@@ -102,8 +102,8 @@ class MembershipController extends Controller
         abort_unless(auth()->user()->hasPermission('memberships.create'), 403);
 
         $data = $request->validate([
-            'client_id' => ['required', 'exists:clients,id'],
-            'plan_id' => ['required', 'exists:membership_plans,id'],
+            'client_id' => ['required', gym_exists('clients')],
+            'plan_id' => ['required', gym_exists('membership_plans')],
             'start_date' => ['nullable', 'date'],
             'discount' => ['nullable', 'numeric', 'min:0'],
             'notes' => ['nullable', 'string'],
@@ -133,7 +133,7 @@ class MembershipController extends Controller
         abort_unless(auth()->user()->hasPermission('memberships.renew'), 403);
 
         $data = $request->validate([
-            'plan_id' => ['required', 'exists:membership_plans,id'],
+            'plan_id' => ['required', gym_exists('membership_plans')],
             'discount' => ['nullable', 'numeric', 'min:0'],
             'collect_payment' => ['nullable', 'boolean'],
             'payment_method' => ['nullable', 'string'],

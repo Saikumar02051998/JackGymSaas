@@ -5,7 +5,7 @@
 
     <div class="mx-auto max-w-2xl space-y-6">
         <x-card title="Branding">
-            <form method="POST" action="{{ route('saas.settings.update') }}" enctype="multipart/form-data" class="space-y-5">
+            <form method="POST" action="{{ route('saas.settings.update') }}" enctype="multipart/form-data" class="space-y-5" data-ajax-form data-ajax-reload>
                 @csrf
                 @method('PUT')
 
@@ -39,7 +39,7 @@
         </x-card>
 
         <x-card title="Platform Settings">
-            <form method="POST" action="{{ route('saas.settings.update') }}" class="space-y-4">
+            <form method="POST" action="{{ route('saas.settings.update') }}" class="space-y-4" data-ajax-form>
                 @csrf
                 @method('PUT')
 

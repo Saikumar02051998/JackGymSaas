@@ -3,7 +3,7 @@
     description="Schedule a follow-up with a member."
     :breadcrumbs="[['label' => 'Follow-Ups', 'url' => route('followups.index')], ['label' => 'Schedule Follow-Up']]">
 
-    <form method="POST" action="{{ route('followups.store') }}">
+    <form method="POST" action="{{ route('followups.store') }}" data-ajax-form>
         @csrf
 
         <div class="grid gap-6 lg:grid-cols-3">

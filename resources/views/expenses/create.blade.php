@@ -3,7 +3,7 @@
     description="Record a gym expense."
     :breadcrumbs="[['label' => 'Expenses', 'url' => route('expenses.index')], ['label' => 'Record Expense']]">
 
-    <form method="POST" action="{{ route('expenses.store') }}">
+    <form method="POST" action="{{ route('expenses.store') }}" data-ajax-form>
         @csrf
 
         <div class="grid gap-6 lg:grid-cols-3">

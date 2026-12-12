@@ -3,7 +3,7 @@
     description="Create a staff account for your team."
     :breadcrumbs="[['label' => 'Staff', 'url' => route('staff.index')], ['label' => 'Add Staff']]">
 
-    <form method="POST" action="{{ route('staff.store') }}">
+    <form method="POST" action="{{ route('staff.store') }}" data-ajax-form>
         @csrf
 
         <div class="grid gap-6 lg:grid-cols-3">

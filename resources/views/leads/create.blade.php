@@ -3,7 +3,7 @@
     description="Capture a prospective member."
     :breadcrumbs="[['label' => 'Leads', 'url' => route('leads.index')], ['label' => 'Add Lead']]">
 
-    <form method="POST" action="{{ route('leads.store') }}">
+    <form method="POST" action="{{ route('leads.store') }}" data-ajax-form>
         @csrf
 
         <div class="grid gap-6 lg:grid-cols-3">

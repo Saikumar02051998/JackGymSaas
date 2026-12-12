@@ -81,7 +81,7 @@
         <div class="space-y-6">
             @if (can_manage('leads.edit'))
                 <x-card title="Update Status">
-                    <form method="POST" action="{{ route('leads.status', $lead) }}" class="space-y-3">
+                    <form method="POST" action="{{ route('leads.status', $lead) }}" class="space-y-3" data-ajax-form>
                         @csrf
                         <x-select label="Status" name="status">
                             @foreach (['new' => 'New', 'contacted' => 'Contacted', 'interested' => 'Interested', 'trial' => 'Trial', 'converted' => 'Converted', 'not_interested' => 'Not Interested', 'lost' => 'Lost'] as $value => $label)
@@ -98,7 +98,7 @@
 
             @if (can_manage('leads.manage'))
                 <x-card title="Assign Lead">
-                    <form method="POST" action="{{ route('leads.assign', $lead) }}" class="space-y-3">
+                    <form method="POST" action="{{ route('leads.assign', $lead) }}" class="space-y-3" data-ajax-form>
                         @csrf
                         <x-select label="Assign to" name="assigned_to" required placeholder="Select staff member">
                             @foreach ($staff as $s)
@@ -114,7 +114,7 @@
             @endif
 
             @if (can_manage('leads.edit'))
-                <form method="POST" action="{{ route('leads.destroy', $lead) }}"
+                <form method="POST" action="{{ route('leads.destroy', $lead) }}" data-ajax-form
                       x-data x-on:submit.prevent="$dispatch('confirm-ask', { action: $el, options: { title: 'Delete lead?', message: 'This will permanently delete {{ $lead->name }}.', confirmText: 'Delete' } })">
                     @csrf
                     @method('DELETE')
@@ -129,7 +129,7 @@
 
     @if (can_manage('leads.manage') && $lead->status !== 'converted')
         <x-modal id="convert-modal" title="Convert to Client">
-            <form method="POST" action="{{ route('leads.convert', $lead) }}" id="convert-form">
+            <form method="POST" action="{{ route('leads.convert', $lead) }}" id="convert-form" data-ajax-form>
                 @csrf
                 <p class="text-sm text-ink-500 dark:text-ink-400">
                     This will create a client profile for <strong class="text-ink-900 dark:text-white">{{ $lead->name }}</strong> and mark the lead as converted.

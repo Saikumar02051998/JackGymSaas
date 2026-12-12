@@ -53,12 +53,12 @@ class AppointmentController extends Controller
         abort_unless(auth()->user()->hasPermission('appointments.manage'), 403);
 
         $data = $request->validate([
-            'client_id' => ['required', 'exists:clients,id'],
+            'client_id' => ['required', gym_exists('clients')],
             'appointment_type' => ['required', 'in:pt,consultation,trial,followup,general'],
             'appointment_date' => ['required', 'date'],
             'appointment_time' => ['nullable'],
             'duration_minutes' => ['nullable', 'integer', 'min:5', 'max:480'],
-            'staff_id' => ['nullable', 'exists:staff_profiles,id'],
+            'staff_id' => ['nullable', gym_exists('staff_profiles')],
             'notes' => ['nullable', 'string'],
         ]);
 

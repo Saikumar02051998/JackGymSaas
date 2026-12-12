@@ -99,7 +99,7 @@ class SubscriptionController extends Controller
     public function webhook(Request $request)
     {
         $payload = $request->getContent();
-        $signature = $request->header('X-Razorpay-Signature');
+        $signature = (string) $request->header('X-Razorpay-Signature');
 
         if (! RazorpayService::forPlatform()->verifyWebhookSignature($payload, $signature)) {
             return response()->json(['status' => 'invalid signature'], 400);

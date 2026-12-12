@@ -3,7 +3,7 @@
     description="Submit a leave request."
     :breadcrumbs="[['label' => 'Staff', 'url' => route('staff.index')], ['label' => 'Leaves', 'url' => route('staff.leaves.index')], ['label' => 'Request Leave']]">
 
-    <form method="POST" action="{{ route('staff.leaves.store') }}" x-data="leaveForm('{{ old('start_date', now()->toDateString()) }}', '{{ old('end_date', now()->toDateString()) }}', {{ old('is_half_day') ? 'true' : 'false' }})">
+    <form method="POST" action="{{ route('staff.leaves.store') }}" x-data="leaveForm('{{ old('start_date', now()->toDateString()) }}', '{{ old('end_date', now()->toDateString()) }}', {{ old('is_half_day') ? 'true' : 'false' }})" data-ajax-form>
         @csrf
 
         <div class="grid gap-6 lg:grid-cols-3">

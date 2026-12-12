@@ -21,6 +21,14 @@ return [
 
     'saas_owner' => env('SAAS_OWNER', 'TecNano'),
 
+    'currency' => env('CURRENCY', 'INR'),
+
+    'currency_symbol' => env('CURRENCY_SYMBOL', '₹'),
+
+    'gst_tax_percent' => (float) env('GST_TAX_PERCENT', 0),
+
+    'default_timezone' => env('APP_TIMEZONE', 'Asia/Kolkata'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

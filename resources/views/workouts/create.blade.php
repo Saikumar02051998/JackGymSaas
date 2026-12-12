@@ -3,7 +3,7 @@
     description="Create a workout plan for a client."
     :breadcrumbs="[['label' => 'Workout Plans', 'url' => route('workouts.index')], ['label' => 'New Workout Plan']]">
 
-    <form method="POST" action="{{ route('workouts.store') }}" x-data="workoutForm()">
+    <form method="POST" action="{{ route('workouts.store') }}" x-data="workoutForm()" data-ajax-form>
         @csrf
 
         <div class="grid gap-6 lg:grid-cols-3">

@@ -43,7 +43,7 @@ class MembershipController extends Controller
         $client = auth()->user()->clientProfile;
 
         $data = $request->validate([
-            'plan_id' => ['required', 'exists:membership_plans,id'],
+            'plan_id' => ['required', gym_exists('membership_plans')],
         ]);
 
         $plan = MembershipPlan::where('gym_id', $client->gym_id)

@@ -5,7 +5,7 @@
 
     <div class="mx-auto max-w-2xl">
         <x-card>
-            <form method="POST" action="{{ route('saas.plans.update', $plan) }}" class="space-y-4">
+            <form method="POST" action="{{ route('saas.plans.update', $plan) }}" class="space-y-4" data-ajax-form>
                 @csrf
                 @method('PUT')
 

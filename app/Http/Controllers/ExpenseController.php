@@ -55,7 +55,7 @@ class ExpenseController extends Controller
         abort_unless(auth()->user()->hasPermission('expenses.create'), 403);
 
         $data = $request->validate([
-            'category_id' => ['required', 'exists:expense_categories,id'],
+            'category_id' => ['required', gym_exists('expense_categories')],
             'amount' => ['required', 'numeric', 'min:0.01'],
             'expense_date' => ['required', 'date'],
             'vendor' => ['nullable', 'string', 'max:255'],

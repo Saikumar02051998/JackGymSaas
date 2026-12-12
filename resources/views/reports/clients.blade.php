@@ -4,7 +4,7 @@
     :breadcrumbs="[['label' => 'Reports'], ['label' => 'Clients']]">
 
     <x-card>
-        <form method="GET" action="{{ route('reports.clients') }}" class="flex flex-wrap items-end gap-3">
+        <form method="GET" action="{{ route('reports.clients') }}" class="flex flex-wrap items-end gap-3" data-ajax-form>
             <x-input label="From" type="date" name="from" value="{{ request('from') }}" />
             <x-input label="To" type="date" name="to" value="{{ request('to') }}" />
             <x-button type="submit">

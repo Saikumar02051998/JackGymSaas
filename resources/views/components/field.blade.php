@@ -30,4 +30,6 @@
     @error($attributes->get('name'))
         <p class="mt-1.5 text-xs font-medium text-red-500">{{ $message }}</p>
     @enderror
+
+    <p class="mt-1.5 text-xs font-medium text-red-500" data-form-error="{{ $attributes->get('name') }}" hidden></p>
 </div>

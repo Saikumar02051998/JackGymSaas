@@ -5,7 +5,7 @@
 
     <div class="mx-auto max-w-2xl">
         <x-card>
-            <form method="POST" action="{{ route('saas.payments.store') }}" class="space-y-4" x-data="{ planId: '', cycle: 'monthly' }">
+            <form method="POST" action="{{ route('saas.payments.store') }}" class="space-y-4" x-data="{ planId: '', cycle: 'monthly' }" data-ajax-form>
                 @csrf
 
                 <x-field label="Gym" name="gym_id">

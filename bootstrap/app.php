@@ -4,6 +4,7 @@ use App\Http\Middleware\CheckPermission;
 use App\Http\Middleware\ConvertRedirectToJson;
 use App\Http\Middleware\EnsureClient;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\EnsureGymTenancy;
 use App\Http\Middleware\EnsureSaasOwner;
 use App\Http\Middleware\SetGymContext;
 use Illuminate\Foundation\Application;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
             SetGymContext::class,
+            EnsureGymTenancy::class,
             ConvertRedirectToJson::class,
         ]);
 
@@ -28,6 +30,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureRole::class,
             'client' => EnsureClient::class,
             'saas.owner' => EnsureSaasOwner::class,
+        ]);
+
+        $middleware->validateCsrfTokens(except: [
+            'api/payments/webhook',
+            'api/payments/saas-webhook',
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
