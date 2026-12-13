@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
@@ -217,9 +218,9 @@ class AuthController extends Controller
         if (RateLimiter::tooManyAttempts($key, 5)) {
             $seconds = RateLimiter::availableIn($key);
 
-            return back()->withErrors([
+            return $this->loginFailed($request, [
                 'email' => "Too many login attempts. Please try again in {$seconds} seconds.",
-            ])->onlyInput('email');
+            ]);
         }
 
         $user = User::where('email', $email)->first();
@@ -231,9 +232,9 @@ class AuthController extends Controller
 
             audit_log('auth.failed', 'auth', $user?->id, 'Failed login attempt');
 
-            return back()->withErrors([
+            return $this->loginFailed($request, [
                 'email' => 'These credentials do not match our records.',
-            ])->onlyInput('email');
+            ]);
         }
 
         RateLimiter::clear($key);
@@ -243,7 +244,7 @@ class AuthController extends Controller
         if ($user->status === 'inactive' || $user->status === 'suspended') {
             Auth::logout();
 
-            return back()->withErrors([
+            return $this->loginFailed($request, [
                 'email' => 'This account has been deactivated. Contact the gym administrator.',
             ]);
         }
@@ -266,6 +267,19 @@ class AuthController extends Controller
         audit_log('auth.login', 'auth', $user->id, "User logged in ({$user->name})");
 
         return redirect($user->homeRoute());
+    }
+
+    /**
+     * Login errors: a JSON 422 answer for the AJAX login form, so the fields
+     * get a red border at once. A normal post gets the errors in the session.
+     */
+    private function loginFailed(Request $request, array $errors)
+    {
+        if ($request->expectsJson()) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        return back()->withErrors($errors)->onlyInput('email');
     }
 
     public function logout(Request $request)

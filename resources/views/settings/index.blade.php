@@ -62,7 +62,7 @@
                     </div>
                 </div>
 
-                <div class="flex justify-end border-t border-ink-100 pt-4 dark:border-ink-800">
+                <div class="form-actions flex flex-col gap-2 border-t border-ink-100 pt-4 dark:border-ink-800 sm:flex-row sm:items-center sm:justify-end">
                     <x-button type="submit">
                         <x-icon name="save" class="size-4" />
                         Save Settings
@@ -102,7 +102,7 @@
 
                     <x-input label="Salary payment day of month" name="payment_day" type="number" min="1" max="28" value="{{ old('payment_day', $salaryRules['payment_day']) }}" help="The day each month when salaries are paid (e.g. 5 = paid on the 5th). Used to pre-fill the payment date when processing a salary." />
 
-                    <div class="flex justify-end border-t border-ink-100 pt-4 dark:border-ink-800">
+                    <div class="form-actions flex flex-col gap-2 border-t border-ink-100 pt-4 dark:border-ink-800 sm:flex-row sm:items-center sm:justify-end">
                         <x-button type="submit">
                             <x-icon name="save" class="size-4" />
                             Save Salary Rules
@@ -149,7 +149,7 @@
                     <x-input label="Razorpay Key Secret" name="key_secret" type="password" autocomplete="new-password" help="Leave blank to keep current" />
                     <x-input label="Webhook Secret" name="webhook_secret" type="password" autocomplete="new-password" help="Leave blank to keep current" />
 
-                    <div class="flex justify-end border-t border-ink-100 pt-4 dark:border-ink-800">
+                    <div class="form-actions flex flex-col gap-2 border-t border-ink-100 pt-4 dark:border-ink-800 sm:flex-row sm:items-center sm:justify-end">
                         <x-button type="submit">
                             <x-icon name="save" class="size-4" />
                             Save Gateway

@@ -72,7 +72,7 @@
                     </template>
                     <div x-show="$store.notifications.items.length === 0 && !$store.notifications.loading" class="px-4 py-8 text-center">
                         <x-icon name="bell" class="mx-auto size-8 text-ink-300" />
-                        <p class="mt-2 text-sm text-ink-400">No notifications yet</p>
+                        <p class="mt-2 text-sm text-ink-400">No unread notifications</p>
                     </div>
                     <div x-show="$store.notifications.loading" class="px-4 py-8 text-center">
                         <p class="text-sm text-ink-400">Loading…</p>

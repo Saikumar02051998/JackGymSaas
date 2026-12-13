@@ -37,8 +37,8 @@
                     <textarea name="notes" rows="3" class="input">{{ old('notes') }}</textarea>
                 </x-field>
 
-                <div class="flex gap-3 pt-1">
-                    <x-button type="submit" class="flex-1">
+                <div class="form-actions flex flex-col gap-2 border-t border-ink-100 pt-4 dark:border-ink-800 sm:flex-row sm:items-center sm:justify-end">
+                    <x-button type="submit">
                         <x-icon name="calendar-check" class="size-4" />
                         Schedule Appointment
                     </x-button>

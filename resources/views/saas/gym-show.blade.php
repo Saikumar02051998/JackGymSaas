@@ -48,13 +48,13 @@
                     <form method="POST" action="{{ route('saas.gyms.status', $gym) }}" data-ajax data-refresh="#gym-status-badge" class="border-t border-ink-100 pt-4 dark:border-ink-800">
                         @csrf
                         <label class="mb-1 block text-xs font-semibold text-ink-900 dark:text-white">Change status</label>
-                        <div class="flex gap-2">
-                            <select name="subscription_status" class="input flex-1">
-                                @foreach (['active' => 'Active', 'trial' => 'Trial', 'expired' => 'Expired', 'suspended' => 'Suspended'] as $value => $label)
-                                    <option value="{{ $value }}" {{ $gym->subscription_status === $value ? 'selected' : '' }}>{{ $label }}</option>
-                                @endforeach
-                            </select>
-                            <x-button type="submit" size="sm">
+                        <select name="subscription_status" class="input w-full">
+                            @foreach (['active' => 'Active', 'trial' => 'Trial', 'expired' => 'Expired', 'suspended' => 'Suspended'] as $value => $label)
+                                <option value="{{ $value }}" {{ $gym->subscription_status === $value ? 'selected' : '' }}>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        <div class="form-actions mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+                            <x-button type="submit">
                                 <x-icon name="save" class="size-4" />
                                 Save
                             </x-button>
@@ -109,7 +109,9 @@
                             <x-icon name="eye-slash" class="size-4" x-show="show" x-cloak />
                         </button>
                     </div>
-                    <x-button type="submit" size="sm">Reset Password</x-button>
+                    <div class="form-actions flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+                        <x-button type="submit">Reset Password</x-button>
+                    </div>
                 </form>
             @endif
         </x-card>
@@ -126,7 +128,7 @@
                     </div>
                     <x-input label="Days" name="days" type="number" min="1" max="365" value="{{ old('days', 7) }}" required help="1 to 365 days." />
                     <x-input label="Note" name="notes" value="{{ old('notes') }}" placeholder="Reason for the extension" />
-                    <div class="flex justify-end border-t border-ink-100 pt-4 dark:border-ink-800">
+                    <div class="form-actions flex flex-col gap-2 border-t border-ink-100 pt-4 dark:border-ink-800 sm:flex-row sm:items-center sm:justify-end">
                         <x-button type="submit">
                             <x-icon name="calendar" class="size-4" />
                             Extend trial
@@ -182,7 +184,7 @@
                         Record gym expense
                     </label>
 
-                    <div class="flex justify-end border-t border-ink-100 pt-4 dark:border-ink-800">
+                    <div class="form-actions flex flex-col gap-2 border-t border-ink-100 pt-4 dark:border-ink-800 sm:flex-row sm:items-center sm:justify-end">
                         <x-button type="submit">
                             <x-icon name="banknotes" class="size-4" />
                             Activate plan

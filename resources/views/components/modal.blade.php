@@ -35,7 +35,7 @@
         </div>
 
         @if ($footer ?? null)
-            <div class="flex items-center justify-end gap-2 border-t border-ink-100 px-5 py-3.5 dark:border-ink-800">
+            <div class="flex flex-col-reverse gap-2 border-t border-ink-100 px-5 py-3.5 dark:border-ink-800 sm:flex-row sm:items-center sm:justify-end [&>*]:w-full sm:[&>*]:w-auto">
                 {{ $footer }}
             </div>
         @endif

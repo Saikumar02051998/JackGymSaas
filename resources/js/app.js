@@ -102,7 +102,9 @@ Alpine.store('notifications', {
             items.forEach((n) => this.seen.add(n.id));
             this.firstLoad = false;
             this.count = data.count;
-            this.items = items;
+            // The list holds unread notifications only, so a notification that
+            // is marked as read leaves the dropdown and stays gone.
+            this.items = items.filter((n) => !n.read);
         } catch (err) {
             /* ignore transient network errors */
         } finally {
@@ -111,6 +113,11 @@ Alpine.store('notifications', {
     },
 
     async readAll() {
+        // Clear the list at once, before the request finishes.
+        const previous = this.items;
+        this.items = [];
+        this.count = 0;
+
         try {
             const res = await fetch('/notifications/read-all', {
                 method: 'POST',
@@ -120,12 +127,16 @@ Alpine.store('notifications', {
                 },
                 credentials: 'same-origin',
             });
-            if (!res.ok) return;
-            this.items = this.items.map((n) => ({ ...n, read: true }));
-            this.count = 0;
+
+            if (!res.ok) {
+                this.items = previous;
+                this.refresh();
+                return;
+            }
+
             window.toast?.('All notifications marked as read.', 'success');
         } catch (err) {
-            /* ignore */
+            this.items = previous;
         }
     },
 

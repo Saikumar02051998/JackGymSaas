@@ -111,13 +111,11 @@
                         <x-input label="Time" type="time" name="follow_up_time" x-model="rsTime" />
                     </div>
                     <x-slot name="footer">
-                        <div class="flex justify-end gap-3">
-                            <x-button type="button" variant="outline" x-on:click="$dispatch('close-modal', 'reschedule-modal')">Cancel</x-button>
-                            <x-button type="submit" form="reschedule-form">
-                                <x-icon name="refresh" class="size-4" />
-                                Reschedule
-                            </x-button>
-                        </div>
+                        <x-button type="button" variant="outline" x-on:click="$dispatch('close-modal', 'reschedule-modal')">Cancel</x-button>
+                        <x-button type="submit" form="reschedule-form">
+                            <x-icon name="refresh" class="size-4" />
+                            Reschedule
+                        </x-button>
                     </x-slot>
                 </form>
             </x-modal>

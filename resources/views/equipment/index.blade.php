@@ -146,10 +146,8 @@
                                 <textarea name="notes" rows="2" class="input" x-model="edit.notes"></textarea>
                             </x-field>
                             <x-slot name="footer">
-                                <div class="flex justify-end gap-3">
-                                    <x-button type="button" variant="outline" x-on:click="$dispatch('close-modal', 'edit-equipment')">Cancel</x-button>
-                                    <x-button type="submit" form="edit-equipment-form">Save</x-button>
-                                </div>
+                                <x-button type="button" variant="outline" x-on:click="$dispatch('close-modal', 'edit-equipment')">Cancel</x-button>
+                                <x-button type="submit" form="edit-equipment-form">Save</x-button>
                             </x-slot>
                         </form>
                     </x-modal>

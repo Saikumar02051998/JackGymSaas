@@ -148,13 +148,11 @@
                     <x-input label="Trial days" type="number" min="1" max="60" name="trial_days" value="7" />
                 </div>
                 <x-slot name="footer">
-                    <div class="flex justify-end gap-3">
-                        <x-button type="button" variant="outline" x-on:click="$dispatch('close-modal', 'convert-modal')">Cancel</x-button>
-                        <x-button type="submit" form="convert-form">
-                            <x-icon name="check-badge" class="size-4" />
-                            Convert Lead
-                        </x-button>
-                    </div>
+                    <x-button type="button" variant="outline" x-on:click="$dispatch('close-modal', 'convert-modal')">Cancel</x-button>
+                    <x-button type="submit" form="convert-form">
+                        <x-icon name="check-badge" class="size-4" />
+                        Convert Lead
+                    </x-button>
                 </x-slot>
             </form>
         </x-modal>

@@ -87,7 +87,8 @@
                             <div class="relative">
                                 <x-icon name="mail" class="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-400" />
                                 <input type="email" id="email" name="email" value="{{ old('email') }}"
-                                       class="input !pl-10" placeholder="owner@jackgym.test"
+                                       class="input !pl-10 @error('email') !border-red-500 focus:!ring-red-400 @enderror"
+                                       placeholder="owner@jackgym.test"
                                        autocomplete="username" autofocus required>
                             </div>
                             @error('email')
@@ -101,7 +102,8 @@
                             <div class="relative">
                                 <x-icon name="lock" class="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-400" />
                                 <input type="password" id="password" name="password"
-                                       class="input !pl-10 !pr-11" placeholder="••••••••" autocomplete="current-password" required>
+                                       class="input !pl-10 !pr-11 @error('password') !border-red-500 focus:!ring-red-400 @enderror"
+                                       placeholder="••••••••" autocomplete="current-password" required>
                                 <button type="button" x-data="{ show: false }"
                                         @click="const input = $el.closest('.relative').querySelector('input'); input.type = show ? 'password' : 'text'; show = !show"
                                         class="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-ink-500 transition-colors hover:text-ink-700 dark:text-ink-200 dark:hover:text-ink-50"

@@ -45,12 +45,12 @@
                     </p>
                 </x-card>
 
-                <div class="flex gap-3">
-                    <x-button type="submit" class="flex-1 py-3">
+                <div class="form-actions flex flex-col gap-2 border-t border-ink-100 pt-4 dark:border-ink-800 sm:flex-row sm:items-center sm:justify-end">
+                    <x-button type="submit" class="py-3">
                         <x-icon name="calendar-check" class="size-4" />
                         Schedule
                     </x-button>
-                    <a href="{{ route('followups.index') }}" class="btn-outline">Cancel</a>
+                    <a href="{{ route('followups.index') }}" class="btn-outline py-3">Cancel</a>
                 </div>
             </div>
         </div>

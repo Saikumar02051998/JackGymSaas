@@ -27,7 +27,7 @@
                     </select>
                 </x-field>
 
-                <div class="flex justify-end border-t border-ink-100 pt-4 dark:border-ink-800">
+                <div class="form-actions flex flex-col gap-2 border-t border-ink-100 pt-4 dark:border-ink-800 sm:flex-row sm:items-center sm:justify-end">
                     <x-button type="submit">
                         <x-icon name="save" class="size-4" />
                         Save Changes
