@@ -18,7 +18,7 @@ class SettingController extends Controller
             'trial_days' => saas_setting('trial_days', GymService::TRIAL_DAYS),
             'currency' => saas_setting('currency', config('app.currency', 'INR')),
             'currency_symbol' => saas_setting('currency_symbol', config('app.currency_symbol', '₹')),
-            'company_name' => saas_setting('company_name', config('app.saas_owner', 'TechNano')),
+            'company_name' => saas_setting('company_name', config('app.saas_owner', 'JackGyms')),
             'logo' => saas_setting('logo'),
             'razorpay_configured' => RazorpayService::forPlatform()->isConfigured(),
         ];

@@ -107,6 +107,8 @@ class ClientRegistrationTest extends TestCase
             ->post(route('clients.store'), [
                 'name' => 'Brand New Client',
                 'email' => 'fresh@example.com',
+                'start_trial' => '1',
+                'trial_days' => '7',
             ])
             ->assertSessionHasNoErrors()
             ->assertRedirect();
@@ -122,6 +124,8 @@ class ClientRegistrationTest extends TestCase
         $this->actingAs($owner)->post(route('clients.store'), [
             'name' => 'Client To Delete',
             'email' => 'deleted@example.com',
+            'start_trial' => '1',
+            'trial_days' => '7',
         ])->assertSessionHasNoErrors();
 
         $created = Client::whereHas('user', fn ($q) => $q->where('email', 'deleted@example.com'))->first();
@@ -136,6 +140,8 @@ class ClientRegistrationTest extends TestCase
             ->post(route('clients.store'), [
                 'name' => 'Re-registered Client',
                 'email' => 'deleted@example.com',
+                'start_trial' => '1',
+                'trial_days' => '7',
             ])
             ->assertSessionHasNoErrors()
             ->assertRedirect();
@@ -160,6 +166,8 @@ class ClientRegistrationTest extends TestCase
             ->post(route('clients.store'), [
                 'name' => 'New Member',
                 'email' => 'old@example.com',
+                'start_trial' => '1',
+                'trial_days' => '7',
             ])
             ->assertSessionHasNoErrors()
             ->assertRedirect();
@@ -172,8 +180,8 @@ class ClientRegistrationTest extends TestCase
         $service = app(ClientService::class);
         [, $owner] = $this->makeOwnerGym();
 
-        $this->actingAs($owner)->post(route('clients.store'), ['name' => 'Member A', 'email' => 'a@example.com']);
-        $this->actingAs($owner)->post(route('clients.store'), ['name' => 'Member B', 'email' => 'b@example.com']);
+        $this->actingAs($owner)->post(route('clients.store'), ['name' => 'Member A', 'email' => 'a@example.com', 'start_trial' => '1']);
+        $this->actingAs($owner)->post(route('clients.store'), ['name' => 'Member B', 'email' => 'b@example.com', 'start_trial' => '1']);
 
         Client::orderBy('id')->first()->update(['member_id' => 'JG00099']);
 
@@ -215,21 +223,19 @@ class ClientRegistrationTest extends TestCase
         $this->assertSame(now()->addDays(9)->toDateString(), $membership->end_date);
     }
 
-    public function test_creating_client_without_trial_does_not_create_trial_membership(): void
+    public function test_creating_client_with_neither_trial_nor_membership_is_rejected(): void
     {
         [$gym, $owner] = $this->makeOwnerGym();
 
         $this->actingAs($owner)
             ->post(route('clients.store'), [
-                'name' => 'Paid Client',
-                'email' => 'paid@example.com',
+                'name' => 'No Plan Client',
+                'email' => 'noplan@example.com',
             ])
-            ->assertSessionHasNoErrors();
+            ->assertSessionHasErrors(['create_membership' => 'Choose a free trial or a membership plan.']);
 
-        $client = Client::whereHas('user', fn ($q) => $q->where('email', 'paid@example.com'))->first();
-
-        $this->assertDatabaseMissing('trials', ['client_id' => $client->id]);
-        $this->assertSame(0, Membership::where('client_id', $client->id)->count());
+        $this->assertDatabaseMissing('clients', ['name' => 'No Plan Client']);
+        $this->assertSame(0, Membership::count());
     }
 
     public function test_process_expired_command_marks_overdue_trial_membership_and_trial_as_expired(): void

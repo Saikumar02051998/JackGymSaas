@@ -9,8 +9,8 @@
 
     <div class="mx-auto max-w-3xl space-y-6">
         <x-card title="Gym Information">
-            @if ($gym->logo)
-                <img src="{{ asset('storage/' . $gym->logo) }}" alt="{{ $gym->name }}" class="mb-4 size-16 rounded-xl object-cover">
+            @if ($gymLogo = logo_url($gym->logo))
+                <img src="{{ $gymLogo }}" alt="{{ $gym->name }}" class="mb-4 size-16 rounded-xl object-cover">
             @endif
             <form method="POST" action="{{ route('settings.update') }}" enctype="multipart/form-data" class="space-y-4" data-ajax-form data-ajax-reload>
                 @csrf

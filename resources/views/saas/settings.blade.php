@@ -11,8 +11,8 @@
 
                 <div class="flex flex-col items-center gap-5 sm:flex-row sm:items-end">
                     <div class="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-ink-200 bg-ink-50 dark:border-ink-700 dark:bg-night-900">
-                        @if ($settings['logo'])
-                            <img src="{{ asset('storage/' . $settings['logo']) }}" alt="Logo preview" class="size-full object-cover">
+                        @if ($logoUrl = logo_url($settings['logo']))
+                            <img src="{{ $logoUrl }}" alt="Logo preview" class="size-full object-cover">
                         @else
                             <div class="flex size-full items-center justify-center bg-gradient-to-br from-gold-300 to-gold-500 text-3xl font-extrabold text-ink-950">
                                 {{ substr($settings['company_name'], 0, 1) }}

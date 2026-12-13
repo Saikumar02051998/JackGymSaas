@@ -87,7 +87,7 @@
                 <x-card title="Membership Setup">
                     <div
                         x-data="{
-                            trial: {{ old('start_trial', true) ? 'true' : 'false' }},
+                            trial: {{ old('start_trial', ! old('create_membership')) ? 'true' : 'false' }},
                             membership: {{ old('create_membership') ? 'true' : 'false' }},
                             planId: '{{ old('plan_id') }}',
                             amount: '{{ old('amount') }}',
@@ -102,7 +102,7 @@
                         <label class="flex items-start gap-3 rounded-xl border border-ink-200 p-4 transition-colors has-[:checked]:border-gold-400 has-[:checked]:bg-gold-400/5 dark:border-ink-700">
                             <input type="checkbox" name="start_trial" value="1" class="mt-0.5 size-4 rounded border-ink-300 text-gold-500 focus:ring-gold-400"
                                    x-model="trial"
-                                   x-on:change="if (trial) membership = false">
+                                   x-on:change="membership = !trial">
                             <span>
                                 <span class="block text-sm font-semibold text-ink-900 dark:text-white">Start a free trial</span>
                                 <span class="mt-0.5 block text-xs text-ink-400">Give the new client a free trial period.</span>
@@ -116,12 +116,14 @@
                         <label class="flex items-start gap-3 rounded-xl border border-ink-200 p-4 transition-colors has-[:checked]:border-gold-400 has-[:checked]:bg-gold-400/5 dark:border-ink-700">
                             <input type="checkbox" name="create_membership" value="1" class="mt-0.5 size-4 rounded border-ink-300 text-gold-500 focus:ring-gold-400"
                                    x-model="membership"
-                                   x-on:change="if (membership) trial = false; $nextTick(() => { if (membership) syncAmount(); else amount = ''; })">
+                                   x-on:change="trial = !membership; $nextTick(() => { if (membership) syncAmount(); else amount = ''; })">
                             <span>
                                 <span class="block text-sm font-semibold text-ink-900 dark:text-white">Create membership &amp; collect payment</span>
                                 <span class="mt-0.5 block text-xs text-ink-400">Register a plan and record the first payment.</span>
                             </span>
                         </label>
+
+                        <p data-form-error="create_membership" hidden class="text-xs font-medium text-red-500"></p>
 
                         <div x-show="membership" x-cloak>
                             <x-select label="Membership plan" name="plan_id" placeholder="Select a plan" x-ref="planSelect" x-model="planId" x-on:change="syncAmount()">

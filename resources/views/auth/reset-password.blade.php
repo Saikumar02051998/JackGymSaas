@@ -1,6 +1,6 @@
 <x-layouts.guest title="Reset Password">
     @php
-        $brandLogo = brand_logo();
+        $brandLogo = logo_url(brand_logo());
         $brandName = brand_name();
     @endphp
     <div class="flex min-h-screen items-center justify-center px-4 py-12">
@@ -8,7 +8,7 @@
             <div class="mb-8 text-center">
                 <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5">
                     @if ($brandLogo)
-                        <img src="{{ asset('storage/' . $brandLogo) }}" alt="{{ $brandName }}" class="size-10 rounded-xl object-cover">
+                        <img src="{{ $brandLogo }}" alt="{{ $brandName }}" class="size-10 rounded-xl object-cover">
                     @else
                         <div class="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-gold-300 to-gold-500 font-extrabold text-ink-950">
                             {{ substr($brandName, 0, 1) }}

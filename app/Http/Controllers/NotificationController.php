@@ -49,6 +49,13 @@ class NotificationController extends Controller
     {
         auth()->user()->unreadNotifications->markAsRead();
 
+        if (request()->wantsJson()) {
+            return response()->json([
+                'ok' => true,
+                'message' => 'All notifications marked as read.',
+            ]);
+        }
+
         return back()->with('success', 'All notifications marked as read.');
     }
 }

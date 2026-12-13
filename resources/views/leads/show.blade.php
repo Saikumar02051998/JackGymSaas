@@ -42,8 +42,8 @@
         <x-stat label="Next Follow-Up" :value="$lead->follow_up_date ? \Carbon\Carbon::parse($lead->follow_up_date)->format('d M Y') : '—'" icon="calendar" />
     </div>
 
-    <div class="mt-6 grid gap-6 lg:grid-cols-3">
-        <div class="space-y-6 lg:col-span-2">
+    <div class="mt-6 space-y-6">
+        <div class="space-y-6">
             @if ($lead->followups->isNotEmpty())
                 <x-card title="Follow-Ups" :padding="false">
                     <div class="divide-y divide-ink-100 dark:divide-ink-800">
@@ -78,7 +78,7 @@
             @endif
         </div>
 
-        <div class="space-y-6">
+        <div class="grid gap-6 sm:grid-cols-2">
             @if (can_manage('leads.edit'))
                 <x-card title="Update Status">
                     <form method="POST" action="{{ route('leads.status', $lead) }}" class="space-y-3" data-ajax-form>
@@ -113,18 +113,21 @@
                 </x-card>
             @endif
 
-            @if (can_manage('leads.edit'))
+        </div>
+
+        @if (can_manage('leads.edit'))
+            <div class="flex justify-end">
                 <form method="POST" action="{{ route('leads.destroy', $lead) }}" data-ajax-form
                       x-data x-on:submit.prevent="$dispatch('confirm-ask', { action: $el, options: { title: 'Delete lead?', message: 'This will permanently delete {{ $lead->name }}.', confirmText: 'Delete' } })">
                     @csrf
                     @method('DELETE')
-                    <x-button type="submit" variant="outline" class="w-full !text-red-500 hover:!border-red-300">
+                    <x-button type="submit" variant="outline" class="!text-red-500 hover:!border-red-300">
                         <x-icon name="trash" class="size-4" />
                         Delete Lead
                     </x-button>
                 </form>
-            @endif
-        </div>
+            </div>
+        @endif
     </div>
 
     @if (can_manage('leads.manage') && $lead->status !== 'converted')

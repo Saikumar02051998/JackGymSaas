@@ -54,7 +54,10 @@
                                     <option value="{{ $value }}" {{ $gym->subscription_status === $value ? 'selected' : '' }}>{{ $label }}</option>
                                 @endforeach
                             </select>
-                            <x-button type="submit" size="sm">Save</x-button>
+                            <x-button type="submit" size="sm">
+                                <x-icon name="save" class="size-4" />
+                                Save
+                            </x-button>
                         </div>
                         <p class="mt-1.5 text-xs text-ink-400">This changes the status only. It does not change the expiry date. Use Extend trial or Activate plan for that.</p>
                     </form>
@@ -123,10 +126,15 @@
                     </div>
                     <x-input label="Days" name="days" type="number" min="1" max="365" value="{{ old('days', 7) }}" required help="1 to 365 days." />
                     <x-input label="Note" name="notes" value="{{ old('notes') }}" placeholder="Reason for the extension" />
-                    <x-button type="submit" size="sm">Extend trial</x-button>
+                    <div class="flex justify-end border-t border-ink-100 pt-4 dark:border-ink-800">
+                        <x-button type="submit">
+                            <x-icon name="calendar" class="size-4" />
+                            Extend trial
+                        </x-button>
+                    </div>
                 </form>
 
-                <form method="POST" action="{{ route('saas.gyms.activate', $gym) }}" class="space-y-4 border-t border-ink-100 pt-6 lg:col-span-2 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0 dark:border-ink-800">
+                <form method="POST" action="{{ route('saas.gyms.activate', $gym) }}" class="space-y-4 border-t border-ink-100 pt-6 lg:col-span-2 lg:border-t-0 lg:pt-0 dark:border-ink-800">
                     @csrf
                     <div>
                         <h4 class="text-sm font-bold text-ink-900 dark:text-white">Activate plan (offline payment)</h4>
@@ -174,8 +182,8 @@
                         Record gym expense
                     </label>
 
-                    <div class="border-t border-ink-100 pt-4 dark:border-ink-800">
-                        <x-button type="submit" size="sm">
+                    <div class="flex justify-end border-t border-ink-100 pt-4 dark:border-ink-800">
+                        <x-button type="submit">
                             <x-icon name="banknotes" class="size-4" />
                             Activate plan
                         </x-button>

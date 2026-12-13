@@ -7,6 +7,7 @@ use App\Models\Setting;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -152,10 +153,10 @@ if (! function_exists('saas_owner_name')) {
     function saas_owner_name(): string
     {
         if (! is_saas()) {
-            return 'TechNano';
+            return 'JackGyms';
         }
 
-        return (string) (saas_setting('company_name') ?: config('app.saas_owner', 'TechNano'));
+        return (string) (saas_setting('company_name') ?: config('app.saas_owner', 'JackGyms'));
     }
 }
 
@@ -169,6 +170,21 @@ if (! function_exists('saas_owner_logo')) {
         $logo = saas_setting('logo');
 
         return $logo ? (string) $logo : null;
+    }
+}
+
+if (! function_exists('logo_url')) {
+    /**
+     * Full URL for a stored logo, or null when the file is missing.
+     * A missing file then shows the letter avatar instead of a broken image.
+     */
+    function logo_url(?string $path): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+
+        return Storage::disk('public')->exists($path) ? asset('storage/'.$path) : null;
     }
 }
 

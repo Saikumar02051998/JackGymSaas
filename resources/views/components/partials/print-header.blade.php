@@ -2,14 +2,14 @@
 
 @php
     $gym = $gym ?? current_gym();
-    $logo = $gym?->logo;
+    $logo = logo_url($gym?->logo);
     $name = $gym?->name ?: config('app.name');
 @endphp
 
 <div class="flex flex-wrap items-start justify-between gap-6 border-b-2 border-ink-200 pb-6 print-block print-avoid-break dark:border-ink-800">
     <div class="flex items-start gap-4">
         @if ($logo)
-            <img src="{{ asset('storage/' . $logo) }}" alt="{{ $name }}" class="size-16 rounded-xl object-cover print-block">
+            <img src="{{ $logo }}" alt="{{ $name }}" class="size-16 rounded-xl object-cover print-block">
         @else
             <div class="flex size-16 items-center justify-center rounded-xl bg-gradient-to-br from-gold-300 to-gold-500 text-2xl font-extrabold text-ink-950 print-block">
                 {{ substr($name, 0, 1) }}

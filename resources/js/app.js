@@ -32,12 +32,20 @@ Alpine.store('toasts', {
 
     notify(message, type = 'success', title = '') {
         const id = Date.now() + Math.random();
-        this.items.push({ id, message, type, title });
+        this.items.push({ id, message, type, title, leaving: false });
         setTimeout(() => this.dismiss(id), 4000);
     },
 
     dismiss(id) {
-        this.items = this.items.filter((t) => t.id !== id);
+        const item = this.items.find((t) => t.id === id);
+
+        // Play the exit animation first, then remove the toast.
+        if (!item || item.leaving) return;
+
+        item.leaving = true;
+        setTimeout(() => {
+            this.items = this.items.filter((t) => t.id !== id);
+        }, 200);
     },
 });
 
@@ -99,6 +107,25 @@ Alpine.store('notifications', {
             /* ignore transient network errors */
         } finally {
             this.loading = false;
+        }
+    },
+
+    async readAll() {
+        try {
+            const res = await fetch('/notifications/read-all', {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                },
+                credentials: 'same-origin',
+            });
+            if (!res.ok) return;
+            this.items = this.items.map((n) => ({ ...n, read: true }));
+            this.count = 0;
+            window.toast?.('All notifications marked as read.', 'success');
+        } catch (err) {
+            /* ignore */
         }
     },
 
@@ -515,6 +542,20 @@ window.JackAjax = (() => {
             .find((el) => el.getAttribute('data-form-error') === key);
     }
 
+    function clearField(form, field) {
+        const name = field.getAttribute('name');
+        if (!name) return;
+
+        field.removeAttribute('aria-invalid');
+        field.classList.remove(...INVALID);
+
+        const node = errorNode(form, name);
+        if (node) {
+            node.textContent = '';
+            node.hidden = true;
+        }
+    }
+
     function clearErrors(form) {
         form.querySelectorAll('[data-form-error]').forEach((el) => {
             el.textContent = '';
@@ -656,6 +697,17 @@ window.JackAjax = (() => {
 
         e.preventDefault();
         submit(form);
+    });
+
+    // Typing in a field clears its error state at once.
+    document.addEventListener('input', (e) => {
+        const field = e.target;
+        if (!(field instanceof HTMLElement) || !field.getAttribute('name')) return;
+
+        const form = field.closest('form[data-ajax-form]');
+        if (!form || field.getAttribute('aria-invalid') !== 'true') return;
+
+        clearField(form, field);
     });
 
     // The confirm dialog uses this to submit a delete form without its own

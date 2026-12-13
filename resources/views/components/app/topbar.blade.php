@@ -10,12 +10,14 @@
         $brandLogo = current_gym()?->logo;
         $brandName = current_gym()?->name ?: config('app.name');
     }
+
+    $brandLogo = logo_url($brandLogo);
 @endphp
 
 <header class="sticky top-0 z-30 hidden h-16 items-center gap-3 border-b border-ink-200 bg-white/80 px-4 backdrop-blur-lg dark:border-ink-800 dark:bg-night-900/80 sm:px-6 lg:flex">
     <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-2.5">
         @if ($brandLogo)
-            <img src="{{ asset('storage/' . $brandLogo) }}" alt="{{ $brandName }}" class="size-9 shrink-0 rounded-xl object-cover">
+            <img src="{{ $brandLogo }}" alt="{{ $brandName }}" class="size-9 shrink-0 rounded-xl object-cover">
         @else
             <div class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-gold-300 to-gold-500 text-sm font-extrabold text-ink-950 shadow-sm shadow-gold-400/40">
                 {{ substr($brandName, 0, 1) }}
@@ -43,9 +45,16 @@
 
             <div x-show="$store.notifications.open" @click.away="$store.notifications.open = false" x-cloak
                  class="absolute right-0 top-12 w-80 overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-xl dark:border-ink-700 dark:bg-night-900 animate-scale-in">
-                <div class="flex items-center justify-between border-b border-ink-100 px-4 py-3 dark:border-ink-800">
+                <div class="flex items-center justify-between gap-3 border-b border-ink-100 px-4 py-3 dark:border-ink-800">
                     <p class="text-sm font-semibold text-ink-900 dark:text-white">Notifications</p>
-                    <a href="{{ route('notifications.index') }}" class="text-xs font-medium text-gold-600 hover:text-gold-500">View all</a>
+                    <div class="flex items-center gap-3">
+                        <button type="button" x-show="$store.notifications.count > 0" x-cloak
+                                @click="$store.notifications.readAll()"
+                                class="text-xs font-medium text-ink-500 transition-colors hover:text-gold-600 dark:text-ink-300 dark:hover:text-gold-400">
+                            Mark all read
+                        </button>
+                        <a href="{{ route('notifications.index') }}" class="text-xs font-medium text-gold-600 hover:text-gold-500">View all</a>
+                    </div>
                 </div>
                 <div class="max-h-96 overflow-y-auto">
                     <template x-for="notification in $store.notifications.items" :key="notification.id">

@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ClientController extends Controller
 {
@@ -124,15 +125,37 @@ class ClientController extends Controller
             'allergies' => ['nullable', 'string'],
             'important_notes' => ['nullable', 'string'],
             'notes' => ['nullable', 'string'],
+            'start_trial' => ['nullable', 'boolean'],
+            'create_membership' => ['nullable', 'boolean'],
+            'trial_days' => ['nullable', 'integer', 'min:1', 'max:30'],
+            'amount' => ['nullable', 'numeric', 'min:0'],
         ], [
             'email.unique' => 'User already registered with this email.',
         ]);
+
+        $startTrial = $request->boolean('start_trial');
+        $createMembership = $request->boolean('create_membership');
+
+        // A client needs a trial or a membership. Never create one with neither.
+        if (! $startTrial && ! $createMembership) {
+            throw ValidationException::withMessages([
+                'create_membership' => 'Choose a free trial or a membership plan.',
+            ]);
+        }
+
+        if ($createMembership) {
+            $request->validate([
+                'plan_id' => ['required', gym_exists('membership_plans')],
+            ], [
+                'plan_id.required' => 'Select a membership plan.',
+            ]);
+        }
 
         $data['password'] = Str::random(8);
 
         $client = $this->clients->create($data, current_gym()->id, $data['assigned_trainer_id'] ?? null);
 
-        if ($request->boolean('start_trial')) {
+        if ($startTrial) {
             Trial::create([
                 'gym_id' => current_gym()->id,
                 'client_id' => $client->id,
@@ -144,7 +167,7 @@ class ClientController extends Controller
             app(MembershipService::class)->createTrial($client, (int) ($request->input('trial_days', 7)));
         }
 
-        if ($request->has('create_membership') && $request->boolean('create_membership')) {
+        if ($createMembership) {
             $plan = MembershipPlan::where('gym_id', current_gym()->id)->findOrFail($request->input('plan_id'));
             $membership = app(MembershipService::class)->create($client, $plan);
 

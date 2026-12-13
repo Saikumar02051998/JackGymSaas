@@ -10,6 +10,8 @@
         $brandLogo = current_gym()?->logo;
         $brandName = current_gym()?->name ?: config('app.name');
     }
+
+    $brandLogo = logo_url($brandLogo);
 @endphp
 
 <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-ink-200 bg-white/80 px-4 backdrop-blur-lg dark:border-ink-800 dark:bg-night-900/80 lg:hidden">
@@ -18,7 +20,7 @@
     </button>
     <div class="flex min-w-0 items-center gap-2.5">
         @if ($brandLogo)
-            <img src="{{ asset('storage/' . $brandLogo) }}" alt="{{ $brandName }}" class="size-8 shrink-0 rounded-lg object-cover">
+            <img src="{{ $brandLogo }}" alt="{{ $brandName }}" class="size-8 shrink-0 rounded-lg object-cover">
         @else
             <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-gold-300 to-gold-500 text-sm font-extrabold text-ink-950">
                 {{ substr($brandName, 0, 1) }}

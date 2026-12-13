@@ -18,7 +18,7 @@ class AuthController extends Controller
     public function showLogin()
     {
         if (Auth::check()) {
-            return redirect()->intended(Auth::user()->homeRoute());
+            return redirect(Auth::user()->homeRoute());
         }
 
         return view('auth.login');
@@ -259,9 +259,13 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
+        // Drop any page saved before login, so every role starts on its own
+        // home page (for example SaaS owner -> /saas).
+        $request->session()->forget('url.intended');
+
         audit_log('auth.login', 'auth', $user->id, "User logged in ({$user->name})");
 
-        return redirect()->intended($user->homeRoute());
+        return redirect($user->homeRoute());
     }
 
     public function logout(Request $request)

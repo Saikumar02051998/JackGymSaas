@@ -1,7 +1,9 @@
 <div x-data class="pointer-events-none fixed inset-x-0 top-4 z-[100] flex flex-col items-center gap-2 px-4 sm:items-end sm:pr-6">
     <template x-for="toast in $store.toasts.items" :key="toast.id">
-        <div class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border bg-white p-4 shadow-xl animate-slide-in-right dark:bg-night-900"
+        <div class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border bg-white p-4 shadow-xl dark:bg-night-900"
              :class="{
+                 'animate-slide-in-right': !toast.leaving,
+                 'toast-leave': toast.leaving,
                  'border-emerald-200 dark:border-emerald-500/30': toast.type === 'success',
                  'border-red-200 dark:border-red-500/30': toast.type === 'error',
                  'border-amber-200 dark:border-amber-500/30': toast.type === 'warning',

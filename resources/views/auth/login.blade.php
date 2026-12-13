@@ -1,6 +1,6 @@
 <x-layouts.guest title="Login">
     @php
-        $brandLogo = brand_logo();
+        $brandLogo = logo_url(brand_logo());
         $brandName = brand_name();
     @endphp
     <div class="flex min-h-screen">
@@ -13,7 +13,7 @@
             <div class="relative flex h-full flex-col justify-between p-12">
                 <a href="{{ route('home') }}" class="flex items-center gap-3">
                     @if ($brandLogo)
-                        <img src="{{ asset('storage/' . $brandLogo) }}" alt="{{ $brandName }}" class="size-11 rounded-xl object-cover shadow-lg shadow-gold-400/30">
+                        <img src="{{ $brandLogo }}" alt="{{ $brandName }}" class="size-11 rounded-xl object-cover shadow-lg shadow-gold-400/30">
                     @else
                         <div class="flex size-11 items-center justify-center rounded-xl bg-gradient-to-br from-gold-300 to-gold-500 text-lg font-extrabold text-ink-950 shadow-lg shadow-gold-400/30">
                             {{ substr($brandName, 0, 1) }}
@@ -55,7 +55,7 @@
                 <div class="mb-8 lg:hidden">
                     <a href="{{ route('home') }}" class="flex items-center gap-2.5">
                         @if ($brandLogo)
-                            <img src="{{ asset('storage/' . $brandLogo) }}" alt="{{ $brandName }}" class="size-10 rounded-xl object-cover">
+                            <img src="{{ $brandLogo }}" alt="{{ $brandName }}" class="size-10 rounded-xl object-cover">
                         @else
                             <div class="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-gold-300 to-gold-500 font-extrabold text-ink-950">
                                 {{ substr($brandName, 0, 1) }}
@@ -93,6 +93,7 @@
                             @error('email')
                                 <p class="mt-1.5 text-xs font-medium text-red-500">{{ $message }}</p>
                             @enderror
+                            <p data-form-error="email" hidden class="mt-1.5 text-xs font-medium text-red-500"></p>
                         </div>
 
                         <div>
@@ -103,7 +104,7 @@
                                        class="input !pl-10 !pr-11" placeholder="••••••••" autocomplete="current-password" required>
                                 <button type="button" x-data="{ show: false }"
                                         @click="const input = $el.closest('.relative').querySelector('input'); input.type = show ? 'password' : 'text'; show = !show"
-                                        class="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-ink-400 transition-colors hover:text-ink-600 dark:text-ink-200 dark:hover:text-ink-50"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-ink-500 transition-colors hover:text-ink-700 dark:text-ink-200 dark:hover:text-ink-50"
                                         aria-label="Toggle password visibility">
                                     <x-icon name="eye" class="size-4" x-show="!show" />
                                     <x-icon name="eye-slash" class="size-4" x-show="show" x-cloak />
@@ -112,6 +113,7 @@
                             @error('password')
                                 <p class="mt-1.5 text-xs font-medium text-red-500">{{ $message }}</p>
                             @enderror
+                            <p data-form-error="password" hidden class="mt-1.5 text-xs font-medium text-red-500"></p>
                         </div>
 
                         <div class="flex items-center justify-between">

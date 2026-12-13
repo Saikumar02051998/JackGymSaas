@@ -8,6 +8,8 @@
         $brandLogo = current_gym()?->logo;
         $brandName = current_gym()?->name ?: config('app.name');
     }
+
+    $brandLogo = logo_url($brandLogo);
 @endphp
 
 <div x-show="mobileOpen" x-cloak
@@ -31,7 +33,7 @@
         <div class="flex h-16 items-center justify-between border-b border-ink-100 px-5 dark:border-ink-800">
             <div class="flex items-center gap-2.5">
                 @if ($brandLogo)
-                    <img src="{{ asset('storage/' . $brandLogo) }}" alt="{{ $brandName }}" class="size-8 shrink-0 rounded-lg object-cover">
+                    <img src="{{ $brandLogo }}" alt="{{ $brandName }}" class="size-8 shrink-0 rounded-lg object-cover">
                 @else
                     <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-gold-300 to-gold-500 text-sm font-extrabold text-ink-950">
                         {{ substr($brandName, 0, 1) }}
