@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Gym;
 use App\Models\MembershipPlan;
+use App\Services\MoneyCalculator;
 use Illuminate\Database\Seeder;
 
 class MembershipPlanSeeder extends Seeder
@@ -11,8 +12,7 @@ class MembershipPlanSeeder extends Seeder
     public function run(): void
     {
         $gym = Gym::where('slug', 'jack-gym')->first() ?? Gym::first();
-
-        $taxPercent = $gym ? (float) $gym->tax_percent : 0;
+        $money = app(MoneyCalculator::class);
 
         $plans = [
             ['name' => '1 Month', 'duration_days' => 30, 'price' => 1499, 'duration_label' => '1 Month', 'description' => 'Perfect for trying out the gym', 'features' => ['Full gym access', 'Locker facility', '1 free PT session']],
@@ -23,15 +23,15 @@ class MembershipPlanSeeder extends Seeder
         ];
 
         foreach ($plans as $plan) {
-            $taxable = $plan['price'];
-            $tax = round($taxable * ($taxPercent / 100), 2);
+            // Tax is part of the price. The member pays the same total.
+            $payable = $money->payable((float) $plan['price']);
 
             MembershipPlan::firstOrCreate(
                 ['gym_id' => $gym?->id, 'name' => $plan['name']],
                 array_merge($plan, [
-                    'discount' => 0,
-                    'tax' => $tax,
-                    'final_amount' => round($taxable + $tax, 2),
+                    'discount' => $payable['discount'],
+                    'tax' => $payable['tax'],
+                    'final_amount' => $payable['total'],
                     'status' => 'active',
                 ])
             );

@@ -10,10 +10,7 @@
                 Add Client
             </x-button>
         @endif
-        <x-button href="{{ route('clients.export', request()->query()) }}" variant="outline" size="sm">
-            <x-icon name="download" class="size-4" />
-            Export
-        </x-button>
+        <x-export-dropdown module="clients" :filters="request()->only(['status', 'search'])" />
     </x-slot>
 
     <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">

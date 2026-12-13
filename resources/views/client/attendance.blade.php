@@ -3,6 +3,10 @@
     description="Track your check-ins and gym visits."
     :breadcrumbs="[['label' => 'My Attendance']]">
 
+    <x-slot name="actions">
+        <x-export-dropdown module="attendance" client :filters="request()->only(['from', 'to'])" />
+    </x-slot>
+
     <div class="grid grid-cols-2 gap-4 lg:grid-cols-3">
         <x-stat label="Total Visits" :value="$stats['total']" icon="calendar-check" />
         <x-stat label="This Month" :value="$stats['this_month']" icon="trending-up" />

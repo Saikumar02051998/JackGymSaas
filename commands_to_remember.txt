@@ -1,0 +1,98 @@
+COMMANDS TO REMEMBER
+====================
+
+Run each set in the Git Bash terminal, inside the project folder.
+The sets change PROJECT_MODE in .env.
+Stop the server with Ctrl+C.
+
+
+1. SAAS MODE, FRESH DATABASE
+----------------------------
+
+cd /d/xampp/htdocs/JackGymSaas
+php artisan optimize:clear
+sed -i 's/^PROJECT_MODE=.*/PROJECT_MODE=saas/' .env
+php artisan migrate:fresh --seed
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+php artisan serve --host=127.0.0.1 --port=8000
+
+Login: saasowner@gmail.com / Test@123 at http://127.0.0.1:8000/saas
+
+
+2. HANDOVER MODE, FRESH DATABASE
+--------------------------------
+
+cd /d/xampp/htdocs/JackGymSaas
+php artisan optimize:clear
+sed -i 's/^PROJECT_MODE=.*/PROJECT_MODE=handover/' .env
+php artisan migrate:fresh --seed
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+php artisan serve --host=127.0.0.1 --port=8000
+
+In handover mode the seeder skips the SaaS owner.
+/saas returns 404 in handover mode. That is correct.
+
+
+3. DAILY RUN, DATA KEPT
+-----------------------
+
+cd /d/xampp/htdocs/JackGymSaas
+php artisan optimize:clear
+php artisan migrate
+composer dump-autoload
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+php artisan serve --host=127.0.0.1 --port=8000
+
+This set does not delete data. migrate only applies new migrations.
+
+
+POWERSHELL USERS
+----------------
+
+sed is a Git Bash tool. It does not work in PowerShell.
+In PowerShell, change the mode with this line instead:
+
+(Get-Content .env) -replace '^PROJECT_MODE=.*','PROJECT_MODE=saas' | Set-Content .env
+
+Use handover in place of saas for handover mode.
+All other commands in the three sets work in PowerShell.
+
+
+NOTES
+-----
+
+- config:cache reads the mode from .env. If you edit the mode by hand,
+  always run optimize:clear first, then build the caches again.
+- migrate:fresh deletes all data. Use set 3 for normal work.
+- If you switch mode, the seeders follow is_saas():
+    php artisan db:seed --class=SaasSeeder
+    php artisan db:seed --class=SaasOwnerSeeder
+
+
+TESTS
+-----
+
+php artisan optimize:clear
+PROJECT_MODE=saas php artisan test
+
+Tests use an in-memory SQLite database. They do not touch your MySQL data.
+
+
+TROUBLE: CANNOT LOG IN TO /saas
+-------------------------------
+
+Check if the account exists:
+
+php artisan tinker --execute='$u=App\Models\User::where("email","saasowner@gmail.com")->first(); echo $u ? "ok" : "missing";'
+
+If it is missing, run:
+
+php artisan db:seed --class=SaasOwnerSeeder
+
+Login stops after 5 wrong tries in one minute. Wait 60 seconds.

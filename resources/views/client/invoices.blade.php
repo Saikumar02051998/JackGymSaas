@@ -3,6 +3,10 @@
     description="View your invoices and payment status."
     :breadcrumbs="[['label' => 'My Invoices']]">
 
+    <x-slot name="actions">
+        <x-export-dropdown module="invoices" client />
+    </x-slot>
+
     <x-card>
         @if ($invoices->isEmpty())
             <x-empty-state icon="document" title="No invoices yet" message="Invoices generated for your memberships will appear here." />

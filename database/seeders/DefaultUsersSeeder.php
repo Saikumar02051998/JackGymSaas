@@ -13,14 +13,25 @@ class DefaultUsersSeeder extends Seeder
 {
     public function run(): void
     {
+        if (app()->environment('production')) {
+            $this->command?->warn('DefaultUsersSeeder skipped: demo staff are not created in production.');
+
+            return;
+        }
+
+        $password = config('app.demo.owner_password');
+
+        if (! $password) {
+            $this->command?->warn('DefaultUsersSeeder skipped: set DEMO_OWNER_PASSWORD in .env first.');
+
+            return;
+        }
+
         $gym = Gym::where('slug', 'jack-gym')->first() ?? Gym::first();
-
-        $password = env('DEMO_OWNER_PASSWORD', 'password');
-
         $ownerRole = Role::where('slug', 'owner')->first();
 
         $owner = User::firstOrCreate(
-            ['email' => env('DEMO_OWNER_EMAIL', 'owner@jackgym.test')],
+            ['email' => (string) config('app.demo.owner_email')],
             [
                 'gym_id' => $gym?->id,
                 'name' => 'Jack Owner',

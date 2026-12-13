@@ -11,7 +11,10 @@ use Illuminate\Support\Facades\DB;
 
 class MembershipService
 {
-    public function __construct(protected NotificationService $notifications) {}
+    public function __construct(
+        protected NotificationService $notifications,
+        protected MoneyCalculator $money,
+    ) {}
 
     public function create(Client $client, MembershipPlan $plan, array $data = []): Membership
     {
@@ -19,20 +22,21 @@ class MembershipService
             $startDate = $data['start_date'] ?? now()->toDateString();
             $start = Carbon::parse($startDate);
             $end = $start->copy()->addDays($plan->duration_days)->subDay();
+            $amounts = $this->money->planPayable($plan, $data['discount'] ?? null);
 
             $membership = Membership::create([
                 'gym_id' => $client->gym_id,
                 'client_id' => $client->id,
                 'plan_id' => $plan->id,
-                'membership_no' => next_sequence(Membership::class, 'membership_no', 'MS-'),
+                'membership_no' => next_sequence(Membership::class, 'membership_no', 'MS-', $client->gym_id),
                 'start_date' => $start->toDateString(),
                 'end_date' => $end->toDateString(),
                 'status' => $start->isFuture() ? 'upcoming' : 'active',
-                'amount' => $plan->price,
-                'discount' => $data['discount'] ?? $plan->discount,
-                'tax' => $plan->tax,
-                'final_amount' => $plan->final_amount - ($data['discount'] ?? 0),
-                'payment_status' => 'pending',
+                'amount' => $amounts['amount'],
+                'discount' => $amounts['discount'],
+                'tax' => $amounts['tax'],
+                'final_amount' => $amounts['total'],
+                'payment_status' => $amounts['total'] <= 0 ? 'free' : 'pending',
                 'created_by' => auth()->id(),
                 'notes' => $data['notes'] ?? null,
             ]);
@@ -79,7 +83,7 @@ class MembershipService
                 'gym_id' => $client->gym_id,
                 'client_id' => $client->id,
                 'plan_id' => $plan->id,
-                'membership_no' => next_sequence(Membership::class, 'membership_no', 'MS-'),
+                'membership_no' => next_sequence(Membership::class, 'membership_no', 'MS-', $client->gym_id),
                 'start_date' => $start->toDateString(),
                 'end_date' => $end->toDateString(),
                 'status' => 'active',
@@ -118,20 +122,21 @@ class MembershipService
                 : now();
 
             $end = $base->copy()->addDays($plan->duration_days)->subDay();
+            $amounts = $this->money->planPayable($plan, $data['discount'] ?? null);
 
             $membership = Membership::create([
                 'gym_id' => $client->gym_id,
                 'client_id' => $client->id,
                 'plan_id' => $plan->id,
-                'membership_no' => next_sequence(Membership::class, 'membership_no', 'MS-'),
+                'membership_no' => next_sequence(Membership::class, 'membership_no', 'MS-', $client->gym_id),
                 'start_date' => $base->toDateString(),
                 'end_date' => $end->toDateString(),
-                'status' => 'active',
-                'amount' => $plan->price,
-                'discount' => $data['discount'] ?? $plan->discount,
-                'tax' => $plan->tax,
-                'final_amount' => $plan->final_amount - ($data['discount'] ?? 0),
-                'payment_status' => 'pending',
+                'status' => $base->isFuture() ? 'upcoming' : 'active',
+                'amount' => $amounts['amount'],
+                'discount' => $amounts['discount'],
+                'tax' => $amounts['tax'],
+                'final_amount' => $amounts['total'],
+                'payment_status' => $amounts['total'] <= 0 ? 'free' : 'pending',
                 'created_by' => auth()->id(),
                 'notes' => $data['notes'] ?? null,
             ]);
@@ -162,14 +167,18 @@ class MembershipService
             $base = Carbon::parse($membership->start_date);
             $newEnd = $base->copy()->addDays($plan->duration_days)->subDay();
 
+            $amounts = $this->money->planPayable($plan, $plan->discount);
+
             $membership->update([
                 'plan_id' => $plan->id,
                 'end_date' => $newEnd->toDateString(),
-                'amount' => $plan->price,
-                'discount' => $plan->discount,
-                'tax' => $plan->tax,
-                'final_amount' => $plan->final_amount,
+                'amount' => $amounts['amount'],
+                'discount' => $amounts['discount'],
+                'tax' => $amounts['tax'],
+                'final_amount' => $amounts['total'],
             ]);
+
+            $this->syncPaymentStatus($membership->fresh());
 
             $membership->histories()->create([
                 'client_id' => $client->id,
@@ -237,12 +246,19 @@ class MembershipService
 
     public function activateOnPayment(Membership $membership): void
     {
-        if ($membership->status === 'upcoming') {
+        if ($membership->status === 'upcoming' && $membership->start_date <= now()->toDateString()) {
             $membership->update(['status' => 'active']);
         }
 
-        if ($membership->payment_status === 'pending') {
-            $membership->update(['payment_status' => 'paid']);
+        $this->syncPaymentStatus($membership->fresh());
+    }
+
+    public function syncPaymentStatus(Membership $membership): void
+    {
+        $status = $this->money->membershipStatus($membership);
+
+        if ($membership->payment_status !== $status) {
+            $membership->update(['payment_status' => $status]);
         }
     }
 

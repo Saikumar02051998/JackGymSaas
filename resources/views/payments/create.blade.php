@@ -4,7 +4,7 @@
     :breadcrumbs="[['label' => 'Payments', 'url' => route('payments.index')], ['label' => 'Record Payment']]">
 
     @php
-        $membershipMap = $memberships->mapWithKeys(fn ($m) => [$m->id => (float) $m->final_amount]);
+        $membershipMap = $memberships->mapWithKeys(fn ($m) => [$m->id => (float) $m->outstanding_amount]);
     @endphp
 
     <form method="GET" action="{{ route('payments.create') }}" id="client-picker" data-ajax-form>
@@ -32,11 +32,11 @@
                                     <option value="">No membership (general payment)</option>
                                     @foreach ($memberships as $membership)
                                         <option value="{{ $membership->id }}" {{ old('membership_id') == $membership->id ? 'selected' : '' }}>
-                                            {{ $membership->membership_no }} · {{ $membership->plan?->name ?? 'Plan' }} · {{ money($membership->final_amount) }}
+                                            {{ $membership->membership_no }} · {{ $membership->plan?->name ?? 'Plan' }} · {{ money($membership->outstanding_amount) }} due
                                         </option>
                                     @endforeach
                                 </x-select>
-                                <p class="mt-1 text-xs text-ink-400">Choosing a membership pre-fills the amount owed.</p>
+                                <p class="mt-1 text-xs text-ink-400">Choosing a membership pre-fills the amount still due. You can take a part payment.</p>
                             </div>
                             <x-input label="Amount" type="number" step="0.01" min="0" name="amount" x-model.number="amount" value="{{ old('amount') }}" required />
                             <x-input label="Discount" type="number" step="0.01" min="0" name="discount" x-model.number="discount" value="{{ old('discount', 0) }}" />

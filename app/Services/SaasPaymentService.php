@@ -133,7 +133,7 @@ class SaasPaymentService
                 'notes' => $data['notes'] ?? null,
             ]);
 
-            $this->applyPayment($payment);
+            $this->applyPayment($payment, (bool) ($data['record_expense'] ?? true));
 
             return $payment;
         });
@@ -186,7 +186,7 @@ class SaasPaymentService
         return ['success' => true, 'payment' => $payment];
     }
 
-    public function applyPayment(SaasPayment $payment): void
+    public function applyPayment(SaasPayment $payment, bool $recordExpense = true): void
     {
         $gym = $payment->gym;
         $plan = $payment->subscriptionPlan;
@@ -196,18 +196,30 @@ class SaasPaymentService
         }
 
         $currentExpiry = $gym->subscription_expires_at;
+        $paidUntil = $payment->period_end?->copy()->endOfDay();
 
-        $base = ($currentExpiry && $currentExpiry->isFuture())
-            ? $currentExpiry->copy()
-            : $payment->period_start->copy();
+        if (! $paidUntil) {
+            $base = ($currentExpiry && $currentExpiry->isFuture())
+                ? $currentExpiry->copy()
+                : $payment->period_start->copy();
+
+            $paidUntil = $payment->billing_cycle === 'yearly' ? $base->addYear() : $base->addMonth();
+        }
 
         $gym->subscription_plan_id = $plan->id;
         $gym->subscription_billing_cycle = $payment->billing_cycle;
         $gym->subscription_status = 'active';
-        $gym->subscription_expires_at = $payment->billing_cycle === 'yearly' ? $base->addYear() : $base->addMonth();
+
+        // Never shorten a longer expiry that already exists.
+        if (! $currentExpiry || $paidUntil->greaterThan($currentExpiry)) {
+            $gym->subscription_expires_at = $paidUntil;
+        }
+
         $gym->save();
 
-        $this->recordExpense($payment);
+        if ($recordExpense) {
+            $this->recordExpense($payment);
+        }
 
         app(NotificationService::class)->subscriptionPaid($gym, $plan->name, money($payment->amount));
     }
@@ -215,6 +227,10 @@ class SaasPaymentService
     protected function recordExpense(SaasPayment $payment): void
     {
         $gym = $payment->gym;
+
+        if ((float) $payment->amount <= 0) {
+            return;
+        }
 
         $category = $gym->expenseCategories()->where('name', 'Software')->first();
 

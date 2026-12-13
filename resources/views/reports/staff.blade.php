@@ -11,10 +11,7 @@
                 <x-icon name="search" class="size-4" />
                 Run Report
             </x-button>
-            <x-button href="{{ route('reports.export', array_merge(['type' => 'attendance'], request()->only(['from', 'to']))) }}" variant="outline">
-                <x-icon name="download" class="size-4" />
-                Export
-            </x-button>
+            <x-export-dropdown module="staff-attendance" :filters="request()->only(['from', 'to'])" size="md" />
         </form>
     </x-card>
 

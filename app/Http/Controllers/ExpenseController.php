@@ -83,33 +83,4 @@ class ExpenseController extends Controller
 
         return back()->with('success', 'Expense deleted.');
     }
-
-    public function export(Request $request)
-    {
-        $gymId = current_gym()?->id;
-
-        $expenses = Expense::with('category')->where('gym_id', $gymId)
-            ->when($request->filled('from'), fn ($q) => $q->whereDate('expense_date', '>=', $request->input('from')))
-            ->when($request->filled('to'), fn ($q) => $q->whereDate('expense_date', '<=', $request->input('to')))
-            ->get();
-
-        $filename = 'expenses-'.now()->format('Y-m-d').'.csv';
-
-        return response()->streamDownload(function () use ($expenses) {
-            $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['Date', 'Category', 'Vendor', 'Description', 'Amount']);
-
-            foreach ($expenses as $expense) {
-                fputcsv($handle, [
-                    $expense->expense_date,
-                    $expense->category?->name,
-                    $expense->vendor,
-                    $expense->description,
-                    $expense->amount,
-                ]);
-            }
-
-            fclose($handle);
-        }, $filename, ['Content-Type' => 'text/csv']);
-    }
 }

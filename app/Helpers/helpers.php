@@ -6,6 +6,7 @@ use App\Models\Permission;
 use App\Models\Setting;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -212,6 +213,7 @@ if (! function_exists('audit_log')) {
         try {
             AuditLog::create([
                 'user_id' => Auth::id(),
+                'gym_id' => Auth::user()?->gym_id ?? (Auth::check() ? null : current_gym()?->id),
                 'action' => $action,
                 'module' => $module,
                 'record_id' => $recordId,
@@ -228,16 +230,32 @@ if (! function_exists('audit_log')) {
 }
 
 if (! function_exists('next_sequence')) {
-    function next_sequence(string $model, string $column, string $prefix): string
+    /**
+     * Next number for one gym. The gym id is in the number, so two gyms
+     * never produce the same value.
+     *
+     * Call this inside a database transaction. The gym row lock stops two
+     * requests from taking the same number.
+     */
+    function next_sequence(string $model, string $column, string $prefix, ?int $gymId = null): string
     {
+        $gymId = $gymId ?? current_gym()?->id ?? 0;
+
+        DB::table('gyms')->where('id', $gymId)->lockForUpdate()->first();
+
         $query = in_array(SoftDeletes::class, class_uses_recursive($model), true)
             ? $model::withTrashed()
             : $model::query();
 
-        $last = $query->orderByDesc('id')->value($column);
-        $number = $last ? ((int) preg_replace('/\D/', '', $last) + 1) : 1;
+        $token = rtrim($prefix, '-').'-G'.$gymId.'-';
+        $last = (clone $query)
+            ->where($column, 'like', $token.'%')
+            ->orderByDesc('id')
+            ->value($column);
 
-        return $prefix.str_pad((string) $number, 6, '0', STR_PAD_LEFT);
+        $number = $last ? ((int) substr((string) $last, strlen($token)) + 1) : 1;
+
+        return $token.str_pad((string) $number, 6, '0', STR_PAD_LEFT);
     }
 }
 

@@ -29,6 +29,18 @@ return [
 
     'default_timezone' => env('APP_TIMEZONE', 'Asia/Kolkata'),
 
+    'allow_production_seed' => (bool) env('ALLOW_PRODUCTION_SEED', false),
+
+    'seed_demo_data' => (bool) env('SEED_DEMO_DATA', false),
+
+    'demo' => [
+        'owner_email' => env('DEMO_OWNER_EMAIL', 'owner@jackgym.test'),
+        'owner_password' => env('DEMO_OWNER_PASSWORD'),
+        'client_password' => env('DEMO_CLIENT_PASSWORD'),
+        'saas_admin_email' => env('SAAS_ADMIN_EMAIL', 'saas@jackgym.test'),
+        'saas_admin_password' => env('SAAS_ADMIN_PASSWORD'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

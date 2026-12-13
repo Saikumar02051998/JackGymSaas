@@ -32,11 +32,20 @@ class MembershipPlan extends Model
         return $this->hasMany(Membership::class);
     }
 
+    /**
+     * The plan price includes tax. Tax is a printed part of the price,
+     * so it never makes the customer pay more.
+     */
     public function recalcFinalAmount(): void
     {
         $this->discount = min($this->discount, $this->price);
-        $taxable = $this->price - $this->discount;
-        $this->tax = round($taxable * (gym_setting('tax_percent', 0) / 100), 2);
-        $this->final_amount = round($taxable + $this->tax, 2);
+        $total = round($this->price - $this->discount, 2);
+        $percent = (float) gym_setting('tax_percent', 0);
+
+        $this->tax = $percent > 0 && $total > 0
+            ? round($total - ($total * 100 / (100 + $percent)), 2)
+            : 0;
+
+        $this->final_amount = $total;
     }
 }

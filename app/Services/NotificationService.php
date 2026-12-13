@@ -307,6 +307,18 @@ class NotificationService
         );
     }
 
+    public function subscriptionExtended(Gym $gym, string $until): void
+    {
+        $this->toRoles(
+            ['owner'],
+            $gym->id,
+            'Subscription extended',
+            "Your gym subscription is now valid until {$until}.",
+            'success',
+            is_saas() ? route('subscription.index') : null
+        );
+    }
+
     public function gymStatusChanged(Gym $gym, string $status): void
     {
         $this->toRoles(

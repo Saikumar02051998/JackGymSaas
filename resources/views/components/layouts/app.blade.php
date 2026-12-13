@@ -68,6 +68,13 @@ $notifications = auth()->user()->notifications()->latest()->limit(8)->get();
                     </nav>
                 @endif
 
+                @if (! auth()->user()->email_verified_at)
+                    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400">
+                        <span>Your email is not verified. Verify it to keep your account secure.</span>
+                        <a href="{{ route('verification.notice') }}" class="font-semibold underline">Verify now</a>
+                    </div>
+                @endif
+
                 <div class="page-titlebar mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h1 class="page-title">{{ $title }}</h1>
@@ -123,7 +130,7 @@ $notifications = auth()->user()->notifications()->latest()->limit(8)->get();
     @if ($flash)
         <script>
             window.addEventListener('DOMContentLoaded', () => {
-                setTimeout(() => window.toast?.({!! json_encode($flash['message']) !!}, {!! json_encode($flash['type']) !!}), 60);
+                setTimeout(() => window.toast?.({!! json_encode($flash['message'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}, {!! json_encode($flash['type'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}), 60);
             });
         </script>
     @endif

@@ -9,6 +9,7 @@ use App\Models\Followup;
 use App\Models\Lead;
 use App\Models\Membership;
 use App\Models\Payment;
+use App\Models\PaymentTransaction;
 use App\Models\PersonalTrainingSession;
 use App\Models\StaffProfile;
 use App\Models\Trial;
@@ -42,11 +43,25 @@ class DashboardService
             ->first();
 
         $paymentStats = Payment::where('gym_id', $gymId)
-            ->selectRaw("sum(case when status = 'success' then final_amount else 0 end) as revenue_total")
-            ->selectRaw("sum(case when status = 'success' and payment_date = ? then final_amount else 0 end) as revenue_today", [$today])
-            ->selectRaw("sum(case when status = 'success' and payment_date between ? and ? then final_amount else 0 end) as revenue_month", [$monthStart, $monthEnd])
+            ->selectRaw("sum(case when status in ('success', 'refunded', 'partially_refunded') then final_amount else 0 end) as revenue_total")
+            ->selectRaw("sum(case when status in ('success', 'refunded', 'partially_refunded') and payment_date = ? then final_amount else 0 end) as revenue_today", [$today])
+            ->selectRaw("sum(case when status in ('success', 'refunded', 'partially_refunded') and payment_date between ? and ? then final_amount else 0 end) as revenue_month", [$monthStart, $monthEnd])
             ->selectRaw("sum(case when status in ('pending', 'processing') then final_amount else 0 end) as pending_payments")
             ->first();
+
+        $refundStats = PaymentTransaction::query()
+            ->join('payments', 'payments.id', '=', 'payment_transactions.payment_id')
+            ->where('payments.gym_id', $gymId)
+            ->whereIn('payment_transactions.transaction_type', ['refund', 'partial_refund'])
+            ->where('payment_transactions.status', 'success')
+            ->selectRaw('coalesce(sum(payment_transactions.amount), 0) as total')
+            ->selectRaw('coalesce(sum(case when payment_transactions.created_at >= ? then payment_transactions.amount else 0 end), 0) as today', [$today.' 00:00:00'])
+            ->selectRaw('coalesce(sum(case when payment_transactions.created_at between ? and ? then payment_transactions.amount else 0 end), 0) as month', [$monthStart.' 00:00:00', $monthEnd.' 23:59:59'])
+            ->first();
+
+        $revenueMonth = round((float) ($paymentStats->revenue_month ?? 0) - (float) ($refundStats->month ?? 0), 2);
+        $revenueToday = round((float) ($paymentStats->revenue_today ?? 0) - (float) ($refundStats->today ?? 0), 2);
+        $revenueTotal = round((float) ($paymentStats->revenue_total ?? 0) - (float) ($refundStats->total ?? 0), 2);
 
         $expenseStats = Expense::where('gym_id', $gymId)
             ->selectRaw('sum(amount) as total')
@@ -65,13 +80,13 @@ class DashboardService
             'expiring_members' => (int) ($memberStats->expiring ?? 0),
             'expired_members' => (int) ($memberStats->expired ?? 0),
             'new_members_month' => (int) ($memberStats->new_month ?? 0),
-            'revenue_month' => (float) ($paymentStats->revenue_month ?? 0),
-            'revenue_today' => (float) ($paymentStats->revenue_today ?? 0),
-            'revenue_total' => (float) ($paymentStats->revenue_total ?? 0),
+            'revenue_month' => $revenueMonth,
+            'revenue_today' => $revenueToday,
+            'revenue_total' => $revenueTotal,
             'pending_payments' => (float) ($paymentStats->pending_payments ?? 0),
             'expenses_month' => (float) ($expenseStats->month ?? 0),
             'expenses_total' => (float) ($expenseStats->total ?? 0),
-            'net_income_month' => (float) (($paymentStats->revenue_month ?? 0) - ($expenseStats->month ?? 0)),
+            'net_income_month' => (float) ($revenueMonth - ($expenseStats->month ?? 0)),
             'staff_count' => StaffProfile::where('gym_id', $gymId)->count(),
             'today_attendance' => Attendance::where('gym_id', $gymId)->whereDate('attendance_date', $today)->count(),
             'total_leads' => (int) ($leadStats->total ?? 0),
@@ -106,12 +121,28 @@ class DashboardService
         $expenses = [];
 
         // Group in PHP so the query works on MySQL and SQLite.
-        $revenueRows = Payment::where('gym_id', $gymId)->where('status', 'success')
+        $revenueRows = Payment::where('gym_id', $gymId)
+            ->whereIn('status', ['success', 'refunded', 'partially_refunded'])
             ->where('payment_date', '>=', $start->toDateString())
             ->get(['payment_date', 'final_amount'])
             ->groupBy(fn ($row) => Carbon::parse($row->payment_date)->format('Y-m'))
             ->map(fn ($rows) => (float) $rows->sum('final_amount'))
             ->all();
+
+        $refundRows = PaymentTransaction::query()
+            ->join('payments', 'payments.id', '=', 'payment_transactions.payment_id')
+            ->where('payments.gym_id', $gymId)
+            ->whereIn('payment_transactions.transaction_type', ['refund', 'partial_refund'])
+            ->where('payment_transactions.status', 'success')
+            ->where('payment_transactions.created_at', '>=', $start)
+            ->get(['payment_transactions.created_at', 'payment_transactions.amount'])
+            ->groupBy(fn ($row) => Carbon::parse($row->created_at)->format('Y-m'))
+            ->map(fn ($rows) => (float) $rows->sum('amount'))
+            ->all();
+
+        foreach ($refundRows as $month => $total) {
+            $revenueRows[$month] = ($revenueRows[$month] ?? 0) - $total;
+        }
 
         $expenseRows = Expense::where('gym_id', $gymId)
             ->where('expense_date', '>=', $start->toDateString())
@@ -178,13 +209,32 @@ class DashboardService
     {
         $gymId = current_gym()?->id;
 
-        $rows = Payment::where('gym_id', $gymId)->where('status', 'success')
+        $rows = Payment::where('gym_id', $gymId)
+            ->whereIn('status', ['success', 'refunded', 'partially_refunded'])
             ->when($from, fn ($q) => $q->whereDate('payment_date', '>=', $from))
             ->when($to, fn ($q) => $q->whereDate('payment_date', '<=', $to))
             ->select('payment_method', DB::raw('SUM(final_amount) as total'))
             ->groupBy('payment_method')
             ->pluck('total', 'payment_method')
             ->all();
+
+        $refunds = PaymentTransaction::query()
+            ->join('payments', 'payments.id', '=', 'payment_transactions.payment_id')
+            ->where('payments.gym_id', $gymId)
+            ->whereIn('payment_transactions.transaction_type', ['refund', 'partial_refund'])
+            ->where('payment_transactions.status', 'success')
+            ->when($from, fn ($q) => $q->whereDate('payment_transactions.created_at', '>=', $from))
+            ->when($to, fn ($q) => $q->whereDate('payment_transactions.created_at', '<=', $to))
+            ->selectRaw('payments.payment_method as method, sum(payment_transactions.amount) as total')
+            ->groupBy('payments.payment_method')
+            ->pluck('total', 'method')
+            ->all();
+
+        foreach ($refunds as $method => $total) {
+            $rows[$method] = ($rows[$method] ?? 0) - $total;
+        }
+
+        $rows = array_filter($rows, fn ($value) => $value != 0);
 
         return [
             'labels' => array_map('ucfirst', array_keys($rows)),

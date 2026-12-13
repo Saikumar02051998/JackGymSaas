@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
+use App\Models\PaymentTransaction;
+use App\Services\MoneyCalculator;
 use App\Services\PaymentService;
 use App\Services\RazorpayService;
 use Illuminate\Http\Request;
@@ -20,13 +22,25 @@ class PaymentController extends Controller
 
         $payments = $client->payments()
             ->with('plan', 'invoice')
+            ->withSum(['transactions as refunded_net' => fn ($q) => $q
+                ->whereIn('transaction_type', ['refund', 'partial_refund'])
+                ->where('status', 'success')], 'amount')
             ->orderByDesc('payment_date')
             ->paginate(20);
 
+        $gross = (float) $client->payments()
+            ->whereIn('status', ['success', 'refunded', 'partially_refunded'])
+            ->sum('final_amount');
+        $refunded = (float) PaymentTransaction::whereHas('payment', fn ($q) => $q->where('client_id', $client->id))
+            ->whereIn('transaction_type', ['refund', 'partial_refund'])
+            ->where('status', 'success')
+            ->sum('amount');
+        $membership = $client->activeMembership;
+
         $stats = [
-            'total_paid' => (float) $client->payments()->where('status', 'success')->sum('final_amount'),
-            'payments_count' => $client->payments()->where('status', 'success')->count(),
-            'pending' => (float) $client->payments()->whereIn('status', ['pending', 'processing'])->sum('final_amount'),
+            'total_paid' => round($gross - $refunded, 2),
+            'payments_count' => $client->payments()->whereIn('status', ['success', 'refunded', 'partially_refunded'])->count(),
+            'pending' => $membership ? app(MoneyCalculator::class)->outstanding($membership) : 0.0,
         ];
 
         return view('client.payments', compact('payments', 'stats'));
@@ -41,8 +55,7 @@ class PaymentController extends Controller
             return redirect()->route('client.membership')->withErrors(['membership' => 'No active membership found.']);
         }
 
-        $paid = (float) $membership->payments()->where('status', 'success')->sum('final_amount');
-        $due = max((float) $membership->final_amount - $paid, 0);
+        $due = app(MoneyCalculator::class)->outstanding($membership);
 
         if ($due <= 0) {
             return redirect()->route('client.membership')->withErrors(['membership' => 'Your membership is already paid.']);
@@ -62,8 +75,7 @@ class PaymentController extends Controller
 
         abort_unless(RazorpayService::forGym()->isConfigured(), 503, 'Online payments are not configured yet.');
 
-        $paid = (float) $membership->payments()->where('status', 'success')->sum('final_amount');
-        $due = max((float) $membership->final_amount - $paid, 0);
+        $due = app(MoneyCalculator::class)->outstanding($membership);
 
         abort_if($due <= 0, 422, 'No outstanding amount to pay.');
 

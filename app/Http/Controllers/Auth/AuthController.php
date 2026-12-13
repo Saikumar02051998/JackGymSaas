@@ -85,7 +85,11 @@ class AuthController extends Controller
             return redirect()->route('login');
         }
 
-        return view('auth.verify-email', compact('email'));
+        return view('auth.verify-email', [
+            'email' => $email,
+            'verifyRoute' => route('register.verify'),
+            'resendRoute' => route('register.verify.resend'),
+        ]);
     }
 
     public function verifyEmail(Request $request)
@@ -145,14 +149,70 @@ class AuthController extends Controller
         return back()->with('status', 'A new verification code has been sent to your email.');
     }
 
+    public function showVerification(Request $request)
+    {
+        $user = $request->user();
+
+        if ($user->email_verified_at) {
+            return redirect($user->homeRoute());
+        }
+
+        return view('auth.verify-email', [
+            'email' => $user->email,
+            'verifyRoute' => route('verification.verify'),
+            'resendRoute' => route('verification.resend'),
+        ]);
+    }
+
+    public function verifyCurrentEmail(Request $request)
+    {
+        $user = $request->user();
+
+        if ($user->email_verified_at) {
+            return redirect($user->homeRoute());
+        }
+
+        $data = $request->validate([
+            'otp' => ['required', 'string', 'size:6'],
+        ]);
+
+        if (! app(OtpService::class)->verify($user, $data['otp'])) {
+            return back()->withErrors(['otp' => 'The verification code is invalid or has expired.'])->onlyInput('otp');
+        }
+
+        app(OtpService::class)->clear($user);
+        $user->markEmailAsVerified();
+
+        audit_log('auth.verify_email', 'auth', $user->id, "Email verified ({$user->email})");
+
+        return redirect($user->homeRoute())
+            ->with('success', 'Your email is verified.');
+    }
+
+    public function resendCurrentVerification(Request $request)
+    {
+        $user = $request->user();
+
+        if ($user->email_verified_at) {
+            return redirect($user->homeRoute());
+        }
+
+        $otp = app(OtpService::class)->issue($user);
+
+        app(MailService::class)->sendOtp($user, $otp, 'Email verification');
+
+        return back()->with('status', 'A new verification code has been sent to your email.');
+    }
+
     public function login(Request $request)
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'string'],
+        $data = $request->validate([
+            'email' => ['required', 'string', 'email', 'max:255'],
             'password' => ['required', 'string'],
         ]);
 
-        $key = 'login:'.Str::lower($request->input('email')).'|'.$request->ip();
+        $email = Str::lower($data['email']);
+        $key = 'login:'.$email.'|'.$request->ip();
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
             $seconds = RateLimiter::availableIn($key);
@@ -162,16 +222,9 @@ class AuthController extends Controller
             ])->onlyInput('email');
         }
 
-        $user = User::where('email', $request->input('email'))
-            ->orWhere('phone', $request->input('email'))
-            ->first();
+        $user = User::where('email', $email)->first();
 
-        $field = 'email';
-        if ($user && $user->phone === $request->input('email')) {
-            $field = 'phone';
-        }
-
-        $attempt = Auth::attempt([$field => $request->input('email'), 'password' => $request->input('password')], $request->boolean('remember'));
+        $attempt = Auth::attempt(['email' => $email, 'password' => $data['password']], $request->boolean('remember'));
 
         if (! $attempt) {
             RateLimiter::hit($key, 60);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
+use App\Services\MoneyCalculator;
 
 class DashboardController extends Controller
 {
@@ -34,7 +35,9 @@ class DashboardController extends Controller
                 ->where('status', 'scheduled')
                 ->whereDate('appointment_date', '>=', now()->toDateString())
                 ->count(),
-            'pending_due' => (float) $client->payments()->whereIn('status', ['pending', 'processing'])->sum('final_amount'),
+            'pending_due' => $client->activeMembership
+                ? app(MoneyCalculator::class)->outstanding($client->activeMembership)
+                : 0.0,
         ];
 
         $weightRecords = $client->weightRecords()->orderByDesc('record_date')->take(10)->get()->reverse()->values();

@@ -1,0 +1,405 @@
+PROJECT MODE MANAGEMENT - Jack Gym SaaS
+=======================================
+
+For a new developer. Read this before you set up a database.
+Commands are for Windows PowerShell in the project folder:
+
+    cd D:\xampp\htdocs\JackGymSaas
+
+
+1. WHAT IS A MODE?
+------------------
+
+The app has one setting: PROJECT_MODE. It has two values:
+
+    handover   One gym owns the full app. There is no subscription.
+    saas       Gym owners pay a subscription. A SaaS admin manages gyms.
+
+The value lives in the .env file:
+
+    PROJECT_MODE=handover
+
+The app reads it in config/app.php as app.project_mode.
+The helper is_saas() checks the value.
+Some routes exist only in saas mode:
+    /register              gym owner sign up
+    /subscription          subscription and renewal page
+    /saas                  SaaS admin portal
+    /api/payments/saas-webhook
+
+In handover mode these URLs return 404. That is normal. It is not a bug.
+
+
+2. WHAT CHANGES BETWEEN THE MODES?
+----------------------------------
+
+The database tables are the same in both modes.
+The base data is the same in both modes.
+Only these things change:
+
+    SAME IN BOTH MODES
+    - 10 roles and their permissions       RolesAndPermissionsSeeder
+    - 1 gym: "jack-gym"                    GymSeeder
+    - 1 owner + 5 staff users              DefaultUsersSeeder
+    - 5 membership plans for that gym      MembershipPlanSeeder
+    - 11 expense categories                ExpenseCategorySeeder
+
+    SAAS MODE ONLY
+    - 4 subscription plans                 SaasSeeder
+      (Trial, Basic, Standard, Premium)
+    - SaaS settings (trial days, currency)
+    - Optional SaaS admin user             SaasSeeder
+      (only when SAAS_ADMIN_PASSWORD is set)
+    - Demo SaaS owner                       SaasOwnerSeeder
+      saasowner@gmail.com / Test@123
+
+    OPTIONAL IN BOTH MODES
+    - 8 demo clients, memberships,         DemoDataSeeder
+      attendance, payments, 5 leads,
+      9 expenses
+      Demo data runs only when SEED_DEMO_DATA=true.
+
+So: the seeders are almost the same. SaaS mode adds SaasSeeder and
+SaasOwnerSeeder. SaasOwnerSeeder also checks the mode inside itself. If the
+mode is not saas, it prints a warning and does nothing.
+You do not run extra seeders by hand. DatabaseSeeder runs the correct list.
+
+
+3. BEFORE YOU START
+-------------------
+
+Install these first:
+
+    PHP 8.2 or newer with pdo_mysql and gd extensions
+    Composer
+    Node.js 20 or newer
+    MySQL (XAMPP is fine)
+
+Check PHP:
+
+    php -v
+    php -m
+
+"gd" must be in the module list. PDF export needs it.
+If it is missing, open D:\xampp\php\php.ini, remove the ";" before
+extension=gd, save, and restart Apache.
+
+Create the database in phpMyAdmin or MySQL. Example name:
+
+    gym_management
+
+Create your local settings file one time:
+
+    copy .env.example .env
+    php artisan key:generate
+
+Open .env and check these values:
+
+    APP_ENV=local
+    DB_DATABASE=gym_management
+    DB_USERNAME=root
+    DB_PASSWORD=            (empty is normal on XAMPP)
+    PROJECT_MODE=handover   or   PROJECT_MODE=saas
+
+Passwords are NOT in the file. The seeders skip a user when its password
+is empty. Set the ones you need:
+
+    DEMO_OWNER_PASSWORD=    password for owner@jackgym.test
+    DEMO_CLIENT_PASSWORD=   password for the 8 demo clients
+    SAAS_ADMIN_PASSWORD=    password for the optional admin saas@jackgym.test
+                            (saas mode only, empty means skip)
+
+Use a real password. Login is by email only, so the owner must have a
+password and a valid email.
+
+
+4. FRESH DATABASE - STEPS FOR BOTH MODES
+----------------------------------------
+
+"Fresh" means: drop all tables, then build them again.
+WARNING: this deletes all data in the database. Use it only on a new
+or local database.
+
+Step 1. Install PHP packages and front-end packages.
+
+    composer install
+    npm install
+
+Step 2. Set the mode in .env.
+
+    PROJECT_MODE=handover
+
+Step 3. Clear the old cache. Always do this after you edit .env.
+
+    php artisan optimize:clear
+
+Step 4. Build the tables and the base data.
+
+    php artisan migrate --seed
+
+Step 5. Build the front-end files.
+
+    npm run build
+
+Step 6. Check the data.
+
+    php artisan app:seed-check
+
+You must see Roles 10, Gyms 1, Owners 1, Membership plans 5,
+Expense categories 11, and "Seed check passed."
+
+Step 7. Start the app.
+
+    php artisan serve
+
+Open http://127.0.0.1:8000
+
+If you use XAMPP Apache, open http://localhost/JackGymSaas/public
+instead of step 7.
+
+
+5. FRESH DATABASE - HANDOVER MODE
+---------------------------------
+
+Do all of section 4 with this .env:
+
+    PROJECT_MODE=handover
+    DEMO_OWNER_PASSWORD=YourStrongPassword
+    SEED_DEMO_DATA=false
+
+Then:
+
+    php artisan optimize:clear
+    php artisan migrate:fresh --seed
+    php artisan app:seed-check
+
+migrate:fresh drops all tables first. Use it when the database has old
+or broken data. Use migrate --seed for a new empty database.
+
+Result:
+
+    Tables: all app tables
+    Users:   owner@jackgym.test + 5 staff users
+    Roles:   owner, manager, coach, receptionist, accountant,
+             sales, nutritionist, support_staff, client, saas_owner
+    Gym:     Jack Gym (slug jack-gym, status trial)
+    Plans:   5 membership plans
+    No /saas page, no /register page, no /subscription page.
+
+Log in:
+
+    owner@jackgym.test / your DEMO_OWNER_PASSWORD
+
+The staff users use the same password. Their emails look like
+coach-kumar@jackgym.test, manager-amit@jackgym.test, and so on.
+You can find all of them in the Users table.
+
+If you also want sample clients and payments, set:
+
+    SEED_DEMO_DATA=true
+    DEMO_CLIENT_PASSWORD=YourClientPassword
+
+Then run migrate:fresh --seed again. The demo client emails are
+rohan@example.com, ananya@example.com, vikram@example.com, priya@example.com,
+arjun@example.com, sneha@example.com, karan@example.com, neha@example.com.
+
+
+6. FRESH DATABASE - SAAS MODE
+-----------------------------
+
+Do all of section 4 with this .env:
+
+    PROJECT_MODE=saas
+    DEMO_OWNER_PASSWORD=YourStrongPassword
+    SAAS_ADMIN_PASSWORD=YourAdminPassword
+    SEED_DEMO_DATA=false
+
+Then:
+
+    php artisan optimize:clear
+    php artisan migrate:fresh --seed
+    php artisan app:seed-check
+
+The same base seeders run, and DatabaseSeeder also runs SaasSeeder
+because is_saas() is true.
+
+Result:
+
+    Everything from handover mode, plus:
+    4 subscription plans: Trial, Basic, Standard, Premium
+    SaaS settings rows (saas_trial_days, saas_currency and so on)
+    One SaaS admin user: saas@jackgym.test, only when SAAS_ADMIN_PASSWORD is set
+    One demo SaaS owner: saasowner@gmail.com / Test@123
+
+Pages that exist only in saas mode:
+
+    /register       new gym owner can sign up and start a trial
+    /subscription   gym owner sees and pays the subscription
+    /saas           SaaS admin dashboard, gyms, plans, payments, settings
+
+On a gym page (/saas/gyms/ID), the SaaS admin can also:
+
+    Extend trial       add 1 to 365 days. No payment row is added.
+                       An active plan stays active.
+    Activate plan      cash, UPI, cheque or bank transfer. The gym
+                       becomes active, the expiry moves to the paid
+                       period, and the amount is added as a gym expense.
+                       Clear "Record gym expense" for a free activation.
+    Change status      changes the status only, not the expiry date.
+
+Log in:
+
+    saas@jackgym.test / your SAAS_ADMIN_PASSWORD   -> /saas portal (optional admin)
+    saasowner@gmail.com / Test@123                 -> /saas portal (demo owner)
+    owner@jackgym.test / your DEMO_OWNER_PASSWORD  -> normal gym app
+
+If you do not set SAAS_ADMIN_PASSWORD, the SaaS admin is skipped and the
+console says so. Set it and run the seeder again:
+
+    php artisan db:seed --class=SaasSeeder
+
+The demo SaaS owner is separate. SaasOwnerSeeder always creates
+saasowner@gmail.com in saas mode, so you can log in even when
+SAAS_ADMIN_PASSWORD is empty. This password is in the code. It is demo data.
+Change it before any real deploy.
+
+
+7. CHANGE THE MODE LATER
+------------------------
+
+You can change the mode on an existing database. You do not need a new
+database in most cases. Do not run migrate:fresh, because that deletes data.
+
+Step 1. Edit .env:
+
+    PROJECT_MODE=saas
+
+Step 2. Clear the cache. This is the important step.
+
+    php artisan optimize:clear
+
+Step 3. Build the cache again with the new mode.
+
+    php artisan config:cache
+    php artisan route:cache
+    php artisan view:cache
+
+Step 4. If you switched to saas and need the SaaS admin, the demo owner or
+the subscription plans, run:
+
+    php artisan db:seed --class=SaasSeeder
+    php artisan db:seed --class=SaasOwnerSeeder
+
+SaasOwnerSeeder makes saasowner@gmail.com / Test@123. Without it, you cannot
+log in to /saas. DatabaseSeeder calls it for you, but only in saas mode.
+
+Step 5. Check routes for the new mode.
+
+    php artisan route:list
+
+You must see /saas and /subscription when the mode is saas.
+You must not see them when the mode is handover.
+
+Why clearing is needed:
+- config:cache saves the mode. A new mode is ignored until you clear it.
+- route:cache saves the routes of the mode that built the file.
+  If the file was built in handover mode, /saas returns 404 even when
+  .env says saas.
+
+
+8. RUN THE TESTS
+----------------
+
+Tests use an in-memory SQLite database. They do not touch your MySQL data.
+The test suite needs saas mode routes, so clear the route cache first.
+
+PowerShell:
+
+    php artisan optimize:clear
+    $env:PROJECT_MODE='saas'
+    php artisan test
+    Remove-Item Env:\PROJECT_MODE
+
+Git Bash:
+
+    php artisan optimize:clear
+    PROJECT_MODE=saas php artisan test
+
+Expected result: 48 passed.
+
+After the tests, build the cache again for your real mode:
+
+    php artisan config:cache
+    php artisan route:cache
+    php artisan view:cache
+
+
+9. COMMON ERRORS AND WHAT THEY MEAN
+-----------------------------------
+
+Error: "The term 'PROJECT_MODE=saas' is not recognized"
+    You used Git Bash syntax in PowerShell.
+    Use:  $env:PROJECT_MODE='saas'; php artisan test
+
+Error: Route [subscription.index] not defined, or /saas returns 404
+    The route cache was built in the other mode.
+    Fix: php artisan route:clear  (or optimize:clear), then cache again.
+
+Error: changes in .env do nothing
+    The config cache still holds the old value.
+    Fix: php artisan optimize:clear
+
+Message: "DefaultUsersSeeder skipped: set DEMO_OWNER_PASSWORD in .env first."
+    The owner user was not created. Set the password in .env, clear the
+    cache, then run: php artisan db:seed --class=DefaultUsersSeeder
+
+Message: "DemoDataSeeder skipped: set DEMO_CLIENT_PASSWORD in .env first."
+    Set DEMO_CLIENT_PASSWORD and SEED_DEMO_DATA=true, then run:
+    php artisan db:seed --class=DemoDataSeeder
+
+Message: "SaasSeeder skipped the admin user: set SAAS_ADMIN_PASSWORD"
+    Set SAAS_ADMIN_PASSWORD, then run:
+    php artisan db:seed --class=SaasSeeder
+
+Message: "Seeding is blocked in production."
+    APP_ENV=production blocks all seeders.
+    Set ALLOW_PRODUCTION_SEED=true only if you are sure. Turn it off
+    after seeding.
+
+Error: 404 on /register in handover mode
+    This is correct. The page exists only in saas mode.
+
+Error: PDF export shows a gd error
+    Enable extension=gd in D:\xampp\php\php.ini and restart Apache.
+
+
+10. QUICK REFERENCE
+-------------------
+
+    php artisan optimize:clear              clear config, route, view cache
+    php artisan config:cache                cache settings (.env)
+    php artisan route:cache                 cache routes (current mode only)
+    php artisan view:cache                  cache Blade views
+    php artisan migrate --seed              build a new empty database
+    php artisan migrate:fresh --seed        DROP all tables, then seed
+    php artisan db:seed --class=SaasSeeder  add SaaS plans and optional admin
+    php artisan db:seed --class=SaasOwnerSeeder  add demo SaaS owner only
+    php artisan db:seed                           run the full seed list
+    php artisan app:seed-check              show base data and warnings
+    php artisan route:list                  list routes of current mode
+    npm run build                           build CSS and JS for production
+    npm run dev                             build CSS and JS while you work
+    php artisan serve                       start the local web server
+
+Account list (after seeding):
+
+    owner@jackgym.test     owner     normal gym app
+    saas@jackgym.test      SaaS      optional admin, needs SAAS_ADMIN_PASSWORD
+    saasowner@gmail.com    SaaS      /saas portal, password Test@123
+    coach-kumar@jackgym.test         staff, coach role
+    manager-amit@jackgym.test        staff, manager role
+    rohan@example.com etc.           demo clients (demo data only)
+
+Most accounts use a password from your own .env. One demo account is the
+exception: saasowner@gmail.com has the fixed password Test@123 in
+SaasOwnerSeeder. Change it before any real deploy.

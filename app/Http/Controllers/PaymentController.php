@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Client;
 use App\Models\Membership;
 use App\Models\Payment;
+use App\Models\PaymentTransaction;
+use App\Services\MoneyCalculator;
 use App\Services\PaymentService;
 use App\Services\RazorpayService;
 use Illuminate\Http\Request;
@@ -14,6 +16,7 @@ class PaymentController extends Controller
     public function __construct(
         protected PaymentService $payments,
         protected RazorpayService $razorpay,
+        protected MoneyCalculator $money,
     ) {}
 
     public function index(Request $request)
@@ -21,6 +24,9 @@ class PaymentController extends Controller
         $gymId = current_gym()?->id;
 
         $query = Payment::with(['client.user', 'plan', 'membership'])
+            ->withSum(['transactions as refunded_net' => fn ($q) => $q
+                ->whereIn('transaction_type', ['refund', 'partial_refund'])
+                ->where('status', 'success')], 'amount')
             ->where('gym_id', $gymId);
 
         if ($request->filled('status') && $request->input('status') !== 'all') {
@@ -50,11 +56,25 @@ class PaymentController extends Controller
 
         $payments = $query->orderByDesc('payment_date')->paginate(15)->withQueryString();
 
+        $refundQuery = PaymentTransaction::whereHas('payment', fn ($q) => $q->where('gym_id', $gymId))
+            ->whereIn('transaction_type', ['refund', 'partial_refund'])
+            ->where('status', 'success');
+
+        $gross = (float) Payment::where('gym_id', $gymId)
+            ->whereIn('status', ['success', 'refunded', 'partially_refunded'])
+            ->sum('final_amount');
+        $grossToday = (float) Payment::where('gym_id', $gymId)
+            ->whereIn('status', ['success', 'refunded', 'partially_refunded'])
+            ->whereDate('payment_date', now()->toDateString())
+            ->sum('final_amount');
+        $refunded = (float) (clone $refundQuery)->sum('amount');
+        $refundedToday = (float) (clone $refundQuery)->whereDate('created_at', now()->toDateString())->sum('amount');
+
         $summary = [
-            'success' => (float) Payment::where('gym_id', $gymId)->where('status', 'success')->sum('final_amount'),
+            'received' => round($gross - $refunded, 2),
+            'today' => round($grossToday - $refundedToday, 2),
+            'refunded' => round($refunded, 2),
             'pending' => (float) Payment::where('gym_id', $gymId)->whereIn('status', ['pending', 'processing'])->sum('final_amount'),
-            'refunded' => (float) Payment::where('gym_id', $gymId)->where('status', 'refunded')->sum('final_amount'),
-            'today' => (float) Payment::where('gym_id', $gymId)->where('status', 'success')->whereDate('payment_date', now()->toDateString())->sum('final_amount'),
         ];
 
         return view('payments.index', compact('payments', 'summary'));
@@ -89,7 +109,7 @@ class PaymentController extends Controller
         $data = $request->validate([
             'client_id' => ['required', gym_exists('clients')],
             'membership_id' => ['nullable', gym_exists('memberships')],
-            'amount' => ['required', 'numeric', 'min:0'],
+            'amount' => ['required', 'numeric', 'min:0.01'],
             'discount' => ['nullable', 'numeric', 'min:0'],
             'payment_method' => ['required', 'in:cash,upi,card,neft,cheque,razorpay,wallet'],
             'transaction_id' => ['nullable', 'string', 'max:255'],
@@ -101,48 +121,23 @@ class PaymentController extends Controller
         $membership = isset($data['membership_id']) ? Membership::find($data['membership_id']) : $client->activeMembership;
 
         if ($membership) {
-            $existing = $membership->payments()
-                ->whereIn('status', ['pending', 'processing'])
-                ->latest('created_at')
-                ->first();
+            abort_if($membership->client_id !== $client->id, 403);
 
-            if ($existing) {
-                $existing->update([
-                    'amount' => $data['amount'],
-                    'discount' => $data['discount'] ?? 0,
-                    'tax' => $membership->tax,
-                    'final_amount' => $data['amount'] - ($data['discount'] ?? 0),
-                    'payment_method' => $data['payment_method'],
-                    'transaction_id' => $data['transaction_id'] ?? null,
-                    'payment_date' => $data['payment_date'] ?? now()->toDateString(),
-                    'notes' => $data['notes'] ?? null,
-                ]);
-
-                $payment = $existing;
-            } else {
-                $payment = $this->payments->createForMembership($client, $membership, [
-                    'amount' => $data['amount'],
-                    'discount' => $data['discount'] ?? 0,
-                    'payment_method' => $data['payment_method'],
-                    'transaction_id' => $data['transaction_id'] ?? null,
-                    'payment_date' => $data['payment_date'] ?? null,
-                    'notes' => $data['notes'] ?? null,
-                ]);
-            }
-        } else {
-            $payment = Payment::create([
-                'gym_id' => current_gym()->id,
-                'payment_no' => next_sequence(Payment::class, 'payment_no', 'PAY-'),
-                'client_id' => $client->id,
+            $payment = $this->payments->createForMembership($client, $membership, [
                 'amount' => $data['amount'],
                 'discount' => $data['discount'] ?? 0,
-                'tax' => 0,
-                'final_amount' => ($data['amount'] - ($data['discount'] ?? 0)),
                 'payment_method' => $data['payment_method'],
                 'transaction_id' => $data['transaction_id'] ?? null,
-                'status' => 'pending',
-                'payment_date' => $data['payment_date'] ?? now()->toDateString(),
-                'created_by' => auth()->id(),
+                'payment_date' => $data['payment_date'] ?? null,
+                'notes' => $data['notes'] ?? null,
+            ]);
+        } else {
+            $payment = $this->payments->createGeneral($client, [
+                'amount' => $data['amount'],
+                'discount' => $data['discount'] ?? 0,
+                'payment_method' => $data['payment_method'],
+                'transaction_id' => $data['transaction_id'] ?? null,
+                'payment_date' => $data['payment_date'] ?? null,
                 'notes' => $data['notes'] ?? null,
             ]);
         }
@@ -204,57 +199,40 @@ class PaymentController extends Controller
     {
         abort_unless(auth()->user()->hasPermission('payments.refund'), 403);
 
+        $refundable = $this->money->refundable($payment);
+        $requested = (float) $request->input('amount', $refundable);
+
         $data = $request->validate([
-            'amount' => ['nullable', 'numeric', 'min:0.01', 'max:'.$payment->final_amount],
+            'amount' => ['nullable', 'numeric', 'min:0.01', 'max:'.$refundable],
+            'advance_fee' => ['nullable', 'numeric', 'min:0', 'max:'.$requested],
             'notes' => ['nullable', 'string', 'max:500'],
+        ], [
+            'amount.max' => 'The refund is more than the amount left to refund ('.money($refundable).').',
+            'advance_fee.max' => 'The advance fee cannot be more than the refund amount.',
         ]);
 
-        $result = $this->payments->refund($payment, $data['amount'] ?? null, $data['notes'] ?? '');
+        $result = $this->payments->refund(
+            $payment,
+            $data['amount'] ?? null,
+            (float) ($data['advance_fee'] ?? 0),
+            $data['notes'] ?? ''
+        );
 
         if (! $result['success']) {
             return back()->withErrors(['payment' => $result['message']]);
         }
 
-        return back()->with('success', 'Payment refunded.');
-    }
-
-    public function export(Request $request)
-    {
-        $gymId = current_gym()?->id;
-
-        $payments = Payment::with('client.user')->where('gym_id', $gymId)
-            ->when($request->filled('from'), fn ($q) => $q->whereDate('payment_date', '>=', $request->input('from')))
-            ->when($request->filled('to'), fn ($q) => $q->whereDate('payment_date', '<=', $request->input('to')))
-            ->get();
-
-        $filename = 'payments-'.now()->format('Y-m-d').'.csv';
-
-        return response()->streamDownload(function () use ($payments) {
-            $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['Payment No', 'Client', 'Method', 'Amount', 'Discount', 'Tax', 'Total', 'Status', 'Date']);
-
-            foreach ($payments as $payment) {
-                fputcsv($handle, [
-                    $payment->payment_no,
-                    $payment->client?->display_name,
-                    $payment->payment_method,
-                    $payment->amount,
-                    $payment->discount,
-                    $payment->tax,
-                    $payment->final_amount,
-                    $payment->status,
-                    $payment->payment_date,
-                ]);
-            }
-
-            fclose($handle);
-        }, $filename, ['Content-Type' => 'text/csv']);
+        return back()->with('success', 'Payment refunded. The advance fee is kept as gym income.');
     }
 
     public function webhook(Request $request)
     {
         $payload = $request->getContent();
         $signature = (string) $request->header('X-Razorpay-Signature');
+
+        if (strlen($payload) > 100000) {
+            return response()->json(['status' => 'payload too large'], 413);
+        }
 
         if (! $this->razorpay->verifyWebhookSignature($payload, $signature)) {
             return response()->json(['status' => 'invalid signature'], 400);

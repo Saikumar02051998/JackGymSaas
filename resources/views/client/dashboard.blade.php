@@ -45,7 +45,7 @@
                     {{ $client->activeMembership->days_remaining }} <span class="text-base font-semibold text-ink-400">days left</span>
                 </p>
                 <div class="mt-2">
-                    <x-badge :color="$client->activeMembership->payment_status === 'paid' ? 'green' : 'amber'">{{ ucfirst(str_replace('_', ' ', $client->activeMembership->payment_status)) }}</x-badge>
+                    <x-payment-status :status="$client->activeMembership->payment_status" />
                 </div>
                 <div class="mt-5 border-t border-ink-100 pt-4 dark:border-ink-800">
                     <a href="{{ route('client.membership') }}" class="btn-outline w-full justify-center">

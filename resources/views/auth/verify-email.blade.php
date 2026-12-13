@@ -35,7 +35,7 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('register.verify') }}" class="card mt-8 animate-slide-up" data-ajax-form>
+            <form method="POST" action="{{ $verifyRoute }}" class="card mt-8 animate-slide-up" data-ajax-form>
                 @csrf
                 <div class="card-body space-y-5">
                     <div>
@@ -58,7 +58,7 @@
                 </div>
             </form>
 
-            <form method="POST" action="{{ route('register.verify.resend') }}" class="mt-4" data-ajax-form>
+            <form method="POST" action="{{ $resendRoute }}" class="mt-4" data-ajax-form>
                 @csrf
                 <button type="submit" class="w-full text-center text-sm text-ink-500 hover:text-gold-600 dark:text-ink-400">
                     Didn't get a code? <span class="font-semibold text-gold-600">Resend</span>

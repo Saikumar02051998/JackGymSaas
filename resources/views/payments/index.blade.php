@@ -10,16 +10,13 @@
                 Record Payment
             </x-button>
         @endif
-        <x-button href="{{ route('payments.export', request()->only(['from', 'to'])) }}" variant="outline" size="sm">
-            <x-icon name="download" class="size-4" />
-            Export
-        </x-button>
+        <x-export-dropdown module="payments" :filters="request()->only(['from', 'to', 'status', 'method', 'search'])" />
     </x-slot>
 
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <x-stat label="Total Collected" :value="money($summary['success'])" icon="banknotes" positive />
-        <x-stat label="Collected Today" :value="money($summary['today'])" icon="trending-up" positive />
-        <x-stat label="Pending" :value="money($summary['pending'])" icon="clock" />
+        <x-stat label="Received (after refunds)" :value="money($summary['received'])" icon="banknotes" positive />
+        <x-stat label="Received Today" :value="money($summary['today'])" icon="trending-up" positive />
+        <x-stat label="Pending Gateway" :value="money($summary['pending'])" icon="clock" />
         <x-stat label="Refunded" :value="money($summary['refunded'])" icon="trending-down" />
     </div>
 
@@ -64,6 +61,7 @@
                             <th class="px-5 py-3 font-semibold">Method</th>
                             <th class="px-5 py-3 font-semibold">Date</th>
                             <th class="px-5 py-3 font-semibold">Amount</th>
+                            <th class="px-5 py-3 font-semibold">Refunded</th>
                             <th class="px-5 py-3 font-semibold">Status</th>
                             <th class="px-5 py-3 text-right font-semibold">Actions</th>
                         </tr>
@@ -86,8 +84,9 @@
                                 </td>
                                 <td class="px-5 py-4 text-ink-600 dark:text-ink-300">{{ \Carbon\Carbon::parse($payment->payment_date)->format('d M Y') }}</td>
                                 <td class="px-5 py-4 font-bold text-ink-900 dark:text-white">{{ money($payment->final_amount) }}</td>
+                                <td class="px-5 py-4 text-ink-600 dark:text-ink-300">{{ ($payment->refunded_net ?? 0) > 0 ? money($payment->refunded_net) : '—' }}</td>
                                 <td class="px-5 py-4">
-                                    <x-badge :color="match($payment->status) { 'success' => 'green', 'pending' => 'amber', 'processing' => 'blue', 'failed' => 'red', 'refunded' => 'purple', 'partially_refunded' => 'amber', default => 'gray' }">{{ ucfirst(str_replace('_', ' ', $payment->status)) }}</x-badge>
+                                    <x-payment-status :status="$payment->status" />
                                 </td>
                                 <td class="px-5 py-4 text-right">
                                     <a href="{{ route('payments.show', $payment) }}" class="btn-outline btn-sm">View</a>

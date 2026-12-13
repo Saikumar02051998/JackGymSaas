@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Client;
 use App\Models\MembershipPlan;
-use App\Models\Payment;
 use App\Models\Role;
 use App\Models\StaffProfile;
 use App\Models\Trial;
@@ -146,28 +145,17 @@ class ClientController extends Controller
         }
 
         if ($request->has('create_membership') && $request->boolean('create_membership')) {
-            $plan = MembershipPlan::findOrFail($request->input('plan_id'));
-            app(MembershipService::class)->create($client, $plan);
+            $plan = MembershipPlan::where('gym_id', current_gym()->id)->findOrFail($request->input('plan_id'));
+            $membership = app(MembershipService::class)->create($client, $plan);
 
             if ($request->filled('amount')) {
-                app(PaymentService::class)->completePayment(
-                    Payment::create([
-                        'gym_id' => current_gym()->id,
-                        'payment_no' => next_sequence(Payment::class, 'payment_no', 'PAY-'),
-                        'client_id' => $client->id,
-                        'plan_id' => $plan->id,
-                        'amount' => $plan->price,
-                        'discount' => $plan->discount,
-                        'tax' => $plan->tax,
-                        'final_amount' => $plan->final_amount,
-                        'payment_method' => 'cash',
-                        'status' => 'pending',
-                        'payment_date' => now()->toDateString(),
-                        'created_by' => auth()->id(),
-                    ]),
-                    [],
-                    'reception'
-                );
+                $payment = app(PaymentService::class)->createForMembership($client, $membership, [
+                    'amount' => (float) $request->input('amount'),
+                    'payment_method' => 'cash',
+                    'payment_date' => now()->toDateString(),
+                ]);
+
+                app(PaymentService::class)->completePayment($payment, [], 'reception');
             }
         }
 
@@ -335,43 +323,6 @@ class ClientController extends Controller
         audit_log('client.health_updated', 'clients', $client->id, "Health profile updated for {$client->display_name}");
 
         return back()->with('success', 'Health profile updated.');
-    }
-
-    public function export(Request $request)
-    {
-        $gymId = current_gym()?->id;
-
-        $query = Client::with(['user', 'activeMembership.plan'])
-            ->where('gym_id', $gymId);
-
-        if ($request->filled('status') && $request->input('status') !== 'all') {
-            $query->where('status', $request->input('status'));
-        }
-
-        $clients = $query->get();
-
-        $filename = 'clients-'.now()->format('Y-m-d').'.csv';
-
-        return response()->streamDownload(function () use ($clients) {
-            $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['Member ID', 'Name', 'Email', 'Phone', 'Gender', 'Joined', 'Plan', 'Expiry', 'Status']);
-
-            foreach ($clients as $client) {
-                fputcsv($handle, [
-                    $client->member_id,
-                    $client->user?->name,
-                    $client->user?->email,
-                    $client->phone,
-                    ucfirst((string) $client->gender),
-                    $client->joining_date,
-                    $client->activeMembership?->plan?->name,
-                    $client->activeMembership?->end_date,
-                    $client->status,
-                ]);
-            }
-
-            fclose($handle);
-        }, $filename, ['Content-Type' => 'text/csv']);
     }
 
     private function canViewClient(Client $client): bool

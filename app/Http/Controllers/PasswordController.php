@@ -19,16 +19,19 @@ class PasswordController extends Controller
     public function sendResetLink(Request $request)
     {
         $data = $request->validate([
-            'email' => ['required', 'string', 'email', 'exists:users,email'],
+            'email' => ['required', 'string', 'email'],
         ]);
 
         $user = User::where('email', $data['email'])->first();
 
-        $otp = app(OtpService::class)->issue($user);
+        // Same answer for a known and an unknown email. This blocks user discovery.
+        if ($user) {
+            $otp = app(OtpService::class)->issue($user);
 
-        app(MailService::class)->sendOtp($user, $otp, 'Password reset');
+            app(MailService::class)->sendOtp($user, $otp, 'Password reset');
+        }
 
-        $request->session()->put('password_reset_email', $user->email);
+        $request->session()->put('password_reset_email', $data['email']);
 
         return redirect()->route('password.otp')
             ->with('status', 'A password reset code has been sent to your email.');

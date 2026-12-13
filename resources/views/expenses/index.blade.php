@@ -10,10 +10,7 @@
                 Record Expense
             </x-button>
         @endif
-        <x-button href="{{ route('expenses.export', request()->only(['from', 'to'])) }}" variant="outline" size="sm">
-            <x-icon name="download" class="size-4" />
-            Export
-        </x-button>
+        <x-export-dropdown module="expenses" :filters="request()->only(['from', 'to'])" />
     </x-slot>
 
     <div class="grid gap-4 sm:grid-cols-2">

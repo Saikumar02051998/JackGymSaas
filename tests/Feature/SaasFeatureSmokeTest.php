@@ -16,12 +16,24 @@ class SaasFeatureSmokeTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected User $admin;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->seed(RolesAndPermissionsSeeder::class);
         $this->seed(SaasSeeder::class);
+
+        // Do not depend on SAAS_ADMIN_PASSWORD from .env.
+        $this->admin = User::create([
+            'name' => 'SaaS Admin',
+            'email' => 'saas-admin-'.uniqid().'@jackgym.test',
+            'password' => 'secret123',
+            'status' => 'active',
+            'email_verified_at' => now(),
+        ]);
+        $this->admin->roles()->attach(Role::where('slug', 'saas_owner')->first()->id);
     }
 
     protected function makeOwnerGym(string $status, ?string $expiry = null): array
@@ -54,7 +66,7 @@ class SaasFeatureSmokeTest extends TestCase
 
     public function test_saas_admin_can_access_portal(): void
     {
-        $admin = User::where('email', env('SAAS_ADMIN_EMAIL', 'saas@jackgym.test'))->firstOrFail();
+        $admin = $this->admin;
 
         $this->actingAs($admin)->get('/saas')->assertStatus(200);
         $this->actingAs($admin)->get('/saas/gyms')->assertStatus(200);
@@ -72,7 +84,7 @@ class SaasFeatureSmokeTest extends TestCase
 
     public function test_saas_admin_can_reset_gym_owner_password(): void
     {
-        $admin = User::where('email', env('SAAS_ADMIN_EMAIL', 'saas@jackgym.test'))->firstOrFail();
+        $admin = $this->admin;
 
         [, $owner] = $this->makeOwnerGym('active', now()->addMonth());
 
@@ -96,7 +108,7 @@ class SaasFeatureSmokeTest extends TestCase
 
     public function test_saas_admin_cannot_reset_password_with_short_input(): void
     {
-        $admin = User::where('email', env('SAAS_ADMIN_EMAIL', 'saas@jackgym.test'))->firstOrFail();
+        $admin = $this->admin;
 
         [, $owner] = $this->makeOwnerGym('active', now()->addMonth());
 

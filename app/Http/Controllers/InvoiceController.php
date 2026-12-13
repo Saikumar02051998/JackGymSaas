@@ -4,11 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Invoice;
 use App\Services\NotificationService;
+use App\Services\PaymentService;
 use Illuminate\Http\Request;
 
 class InvoiceController extends Controller
 {
-    public function __construct(protected NotificationService $notifications) {}
+    public function __construct(
+        protected NotificationService $notifications,
+        protected PaymentService $payments,
+    ) {}
 
     public function index(Request $request)
     {
@@ -79,9 +83,15 @@ class InvoiceController extends Controller
     {
         abort_unless(auth()->user()->hasPermission('invoices.manage'), 403);
 
-        $invoice->update(['status' => 'paid', 'paid_at' => now()]);
+        if ($invoice->status === 'paid') {
+            return back()->with('success', 'This invoice is already paid.');
+        }
 
-        return back()->with('success', 'Invoice marked as paid.');
+        $payment = $this->payments->markInvoicePaid($invoice);
+
+        return back()->with('success', $payment
+            ? 'Payment '.$payment->payment_no.' recorded and invoice marked paid.'
+            : 'Invoice marked as paid.');
     }
 
     public function void(Invoice $invoice)

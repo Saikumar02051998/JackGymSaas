@@ -10,6 +10,7 @@
                 New Membership
             </x-button>
         @endif
+        <x-export-dropdown module="memberships" :filters="request()->only(['status'])" />
     </x-slot>
 
     <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -78,6 +79,7 @@
                                 <th class="px-5 py-3 font-semibold">Plan</th>
                                 <th class="px-5 py-3 font-semibold">Period</th>
                                 <th class="px-5 py-3 font-semibold">Amount</th>
+                                <th class="px-5 py-3 font-semibold">Paid / Due</th>
                                 <th class="px-5 py-3 font-semibold">Status</th>
                                 <th class="px-5 py-3 font-semibold">Payment</th>
                                 <th class="px-5 py-3 text-right font-semibold">Actions</th>
@@ -100,10 +102,14 @@
                                     </td>
                                     <td class="px-5 py-4 font-semibold text-ink-900 dark:text-white">{{ money($membership->final_amount) }}</td>
                                     <td class="px-5 py-4">
+                                        <p class="text-ink-700 dark:text-ink-200">{{ money($membership->paid_amount) }} paid</p>
+                                        <p class="text-xs {{ $membership->outstanding_amount > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-ink-400' }}">{{ money($membership->outstanding_amount) }} due</p>
+                                    </td>
+                                    <td class="px-5 py-4">
                                         <x-badge :color="match($membership->status) { 'active' => 'green', 'upcoming' => 'blue', 'expired' => 'red', 'cancelled' => 'red', 'frozen' => 'purple', 'suspended' => 'amber', default => 'gray' }">{{ ucfirst($membership->status) }}</x-badge>
                                     </td>
                                     <td class="px-5 py-4">
-                                        <x-badge :color="$membership->payment_status === 'paid' ? 'green' : ($membership->payment_status === 'pending' ? 'amber' : 'gray')">{{ ucfirst(str_replace('_', ' ', $membership->payment_status)) }}</x-badge>
+                                        <x-payment-status :status="$membership->payment_status" />
                                     </td>
                                     <td class="px-5 py-4 text-right">
                                         @if ($membership->status === 'active' && can_manage('memberships.renew'))

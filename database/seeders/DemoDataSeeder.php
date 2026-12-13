@@ -19,15 +19,30 @@ class DemoDataSeeder extends Seeder
 {
     public function run(): void
     {
-        if (config('app.env') === 'production') {
+        if (app()->environment('production') && ! config('app.allow_production_seed')) {
+            $this->command?->warn('DemoDataSeeder skipped: demo data is not created in production.');
+
+            return;
+        }
+
+        $clientPassword = config('app.demo.client_password');
+
+        if (! $clientPassword) {
+            $this->command?->warn('DemoDataSeeder skipped: set DEMO_CLIENT_PASSWORD in .env first.');
+
             return;
         }
 
         $gym = Gym::where('slug', 'jack-gym')->first() ?? Gym::first();
         $plans = MembershipPlan::where('gym_id', $gym?->id)->get();
         $clientRole = Role::where('slug', 'client')->first();
+        $ownerId = User::where('gym_id', $gym?->id)
+            ->whereHas('roles', fn ($query) => $query->where('slug', 'owner'))
+            ->value('id');
 
         if ($plans->isEmpty()) {
+            $this->command?->warn('DemoDataSeeder skipped: no membership plans found.');
+
             return;
         }
 
@@ -49,7 +64,7 @@ class DemoDataSeeder extends Seeder
                     'gym_id' => $gym?->id,
                     'name' => $data['name'],
                     'phone' => $data['phone'],
-                    'password' => 'password',
+                    'password' => $clientPassword,
                     'email_verified_at' => now(),
                     'status' => 'active',
                 ]
@@ -99,7 +114,7 @@ class DemoDataSeeder extends Seeder
                     'tax' => $plan->tax,
                     'final_amount' => $plan->final_amount,
                     'payment_status' => 'paid',
-                    'created_by' => 1,
+                    'created_by' => $ownerId,
                 ]
             );
 
@@ -110,7 +125,7 @@ class DemoDataSeeder extends Seeder
                     'action' => 'created',
                     'new_end_date' => $membership->end_date,
                     'amount' => $plan->final_amount,
-                    'changed_by' => 1,
+                    'changed_by' => $ownerId,
                     'notes' => 'Demo membership',
                 ]);
             }
@@ -130,7 +145,7 @@ class DemoDataSeeder extends Seeder
                         'check_out' => '07:'.str_pad((string) rand(0, 59), 2, '0', STR_PAD_LEFT),
                         'duration_minutes' => rand(45, 120),
                         'status' => 'present',
-                        'marked_by' => 1,
+                        'marked_by' => $ownerId,
                         'source' => 'reception',
                     ]
                 );
@@ -150,7 +165,7 @@ class DemoDataSeeder extends Seeder
                     'payment_method' => collect(['cash', 'upi', 'card', 'razorpay'])->random(),
                     'status' => 'success',
                     'payment_date' => $start->toDateString(),
-                    'created_by' => 1,
+                    'created_by' => $ownerId,
                 ]);
             }
         }
@@ -166,13 +181,13 @@ class DemoDataSeeder extends Seeder
         foreach ($leads as $leadData) {
             Lead::firstOrCreate(
                 ['gym_id' => $gym?->id, 'phone' => $leadData['phone']],
-                array_merge($leadData, ['interested_plan_id' => $plans->random()->id, 'assigned_to' => 2])
+                array_merge($leadData, ['interested_plan_id' => $plans->random()->id, 'assigned_to' => null])
             );
         }
 
         $categories = ExpenseCategory::where('gym_id', $gym?->id)->get();
 
-        if ($categories->isNotEmpty()) {
+        if ($categories->isNotEmpty() && Expense::where('gym_id', $gym?->id)->doesntExist()) {
             foreach (range(0, 8) as $i) {
                 Expense::create([
                     'gym_id' => $gym?->id,
@@ -181,7 +196,7 @@ class DemoDataSeeder extends Seeder
                     'expense_date' => now()->subDays($i * 3)->toDateString(),
                     'vendor' => collect(['Vendor A', 'BESCOM', 'Water Corp', 'Amazon', 'Local Shop'])->random(),
                     'description' => 'Demo expense entry',
-                    'created_by' => 1,
+                    'created_by' => $ownerId,
                 ]);
             }
         }

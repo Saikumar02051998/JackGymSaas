@@ -6,6 +6,7 @@ use App\Http\Middleware\EnsureClient;
 use App\Http\Middleware\EnsureGymTenancy;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureSaasOwner;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetGymContext;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
+            SecurityHeaders::class,
             SetGymContext::class,
             EnsureGymTenancy::class,
             ConvertRedirectToJson::class,

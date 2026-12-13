@@ -116,10 +116,9 @@ class MembershipController extends Controller
 
         $membership = $this->memberships->create($client, $plan, $data);
 
-        if (($request->boolean('collect_payment')) && $request->filled('payment_method')) {
+        if ($request->boolean('collect_payment') && $request->filled('payment_method')) {
             $payment = $this->payments->createForMembership($client, $membership, [
                 'payment_method' => $data['payment_method'],
-                'discount' => $data['discount'] ?? 0,
             ]);
 
             $this->payments->completePayment($payment, [], 'reception');
@@ -145,12 +144,11 @@ class MembershipController extends Controller
 
         $new = $this->memberships->renew($client, $plan, $data);
 
-        $payment = $this->payments->createForMembership($client, $new, [
-            'payment_method' => $data['payment_method'] ?? 'cash',
-            'discount' => $data['discount'] ?? 0,
-        ]);
-
         if ($request->boolean('collect_payment') && $request->filled('payment_method')) {
+            $payment = $this->payments->createForMembership($client, $new, [
+                'payment_method' => $data['payment_method'],
+            ]);
+
             $this->payments->completePayment($payment, [], 'reception');
         }
 

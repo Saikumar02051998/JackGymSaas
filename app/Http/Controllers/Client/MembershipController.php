@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Client;
 use App\Http\Controllers\Controller;
 use App\Models\MembershipPlan;
 use App\Services\MembershipService;
+use App\Services\MoneyCalculator;
 use Illuminate\Http\Request;
 
 class MembershipController extends Controller
@@ -19,15 +20,9 @@ class MembershipController extends Controller
             'memberships.histories' => fn ($q) => $q->latest()->take(10),
         ]);
 
-        $due = 0;
-
-        if ($client->activeMembership) {
-            $paid = (float) $client->activeMembership->payments()
-                ->where('status', 'success')
-                ->sum('final_amount');
-
-            $due = max((float) $client->activeMembership->final_amount - $paid, 0);
-        }
+        $due = $client->activeMembership
+            ? app(MoneyCalculator::class)->outstanding($client->activeMembership)
+            : 0.0;
 
         $plans = MembershipPlan::where('gym_id', $client->gym_id)
             ->where('status', 'active')

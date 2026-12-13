@@ -15,6 +15,8 @@ It runs in two modes: **handover** (one gym owns the full app) and **saas** (gym
 In saas mode, an expired gym is sent to the renewal page. The check lives in
 `app/Http/Middleware/SetGymContext.php`.
 
+For fresh database steps in both modes, read `Project_mode_management.txt`.
+
 ## Requirements
 
 - PHP 8.2 or newer with the `pdo_mysql` extension
@@ -43,10 +45,19 @@ Open `http://127.0.0.1:8000`.
 
 ## Demo logins
 
-Passwords come from `.env` (`DEMO_OWNER_PASSWORD`, `SAAS_ADMIN_PASSWORD`).
+Passwords come from `.env` (`DEMO_OWNER_PASSWORD`, `DEMO_CLIENT_PASSWORD`, `SAAS_ADMIN_PASSWORD`).
+There is no default password. The seeders skip these users when the value is empty.
 
-- Gym owner: `owner@jackgym.test` / `password`
-- SaaS admin: `saas@jackgym.test` / `password`
+- Gym owner: `owner@jackgym.test` / your `DEMO_OWNER_PASSWORD`
+- Demo client: each demo email / your `DEMO_CLIENT_PASSWORD`
+- Optional SaaS admin: `saas@jackgym.test` / your `SAAS_ADMIN_PASSWORD` (only when the value is set)
+- Demo SaaS owner (fixed password in code): `saasowner@gmail.com` / `Test@123`
+  Created by `SaasOwnerSeeder` in saas mode only. Change this password before any real deploy.
+
+Demo clients are only created when `SEED_DEMO_DATA=true`. They are never
+created in production unless `ALLOW_PRODUCTION_SEED=true`.
+
+Run `php artisan app:seed-check` to see what is missing.
 
 ## Common commands
 
@@ -90,6 +101,16 @@ Run it by hand with:
 php artisan attendance:auto-checkout
 ```
 
+## SaaS subscription actions
+
+On `/saas/gyms/{id}`, a SaaS admin can:
+
+- Extend a trial by 1 to 365 days. No payment row is added.
+- Activate a plan with an offline payment (cash, UPI, cheque, bank transfer).
+  The gym becomes active, the expiry moves to the paid period, and the amount
+  is added to the gym's expenses. Clear "Record gym expense" to skip that.
+- Change the status only. This does not change the expiry date.
+
 ## Notifications
 
 Every role gets in-app notifications through `App\Services\NotificationService`:
@@ -110,7 +131,28 @@ set `QUEUE_CONNECTION=database` and run `php artisan queue:work`.
 ## Tests
 
 ```bash
+php artisan optimize:clear
 PROJECT_MODE=saas php artisan test
+```
+
+Run `optimize:clear` first. A cached route file from `route:cache` keeps the
+routes of the mode that built it, so the saas routes are missing in tests.
+
+On PowerShell use:
+
+```powershell
+php artisan optimize:clear
+$env:PROJECT_MODE='saas'
+php artisan test
+Remove-Item Env:\PROJECT_MODE
+```
+
+Build the cache again after the tests:
+
+```bash
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
 ```
 
 The suite uses in-memory SQLite. `TenantIsolationTest` covers gym isolation and

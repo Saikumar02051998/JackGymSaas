@@ -56,6 +56,7 @@
                             </select>
                             <x-button type="submit" size="sm">Save</x-button>
                         </div>
+                        <p class="mt-1.5 text-xs text-ink-400">This changes the status only. It does not change the expiry date. Use Extend trial or Activate plan for that.</p>
                     </form>
                 @endif
             </div>
@@ -110,6 +111,79 @@
             @endif
         </x-card>
     </div>
+
+    @if (auth()->user()->hasPermission('saas.gyms.manage'))
+        <x-card title="Subscription actions" class="mt-6">
+            <div class="grid gap-6 lg:grid-cols-3">
+                <form method="POST" action="{{ route('saas.gyms.extend-trial', $gym) }}" class="space-y-4">
+                    @csrf
+                    <div>
+                        <h4 class="text-sm font-bold text-ink-900 dark:text-white">Extend trial</h4>
+                        <p class="mt-1 text-xs text-ink-400">Adds days to the current expiry. No payment is recorded. An active plan stays active.</p>
+                    </div>
+                    <x-input label="Days" name="days" type="number" min="1" max="365" value="{{ old('days', 7) }}" required help="1 to 365 days." />
+                    <x-input label="Note" name="notes" value="{{ old('notes') }}" placeholder="Reason for the extension" />
+                    <x-button type="submit" size="sm">Extend trial</x-button>
+                </form>
+
+                <form method="POST" action="{{ route('saas.gyms.activate', $gym) }}" class="space-y-4 border-t border-ink-100 pt-6 lg:col-span-2 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0 dark:border-ink-800">
+                    @csrf
+                    <div>
+                        <h4 class="text-sm font-bold text-ink-900 dark:text-white">Activate plan (offline payment)</h4>
+                        <p class="mt-1 text-xs text-ink-400">Use this for cash, UPI, cheque or bank transfer. The gym becomes active, and the amount is added as a gym expense.</p>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <x-field label="Plan" name="subscription_plan_id" required>
+                            <select name="subscription_plan_id" class="input" required>
+                                <option value="">Select plan...</option>
+                                @foreach ($plans as $plan)
+                                    <option value="{{ $plan->id }}" {{ old('subscription_plan_id', $gym->subscription_plan_id) == $plan->id ? 'selected' : '' }}>
+                                        {{ $plan->name }} ({{ money($plan->price_monthly) }}/month)
+                                    </option>
+                                @endforeach
+                            </select>
+                        </x-field>
+                        <x-field label="Billing cycle" name="billing_cycle" required>
+                            <select name="billing_cycle" class="input" required>
+                                <option value="monthly" {{ old('billing_cycle', $gym->subscription_billing_cycle ?: 'monthly') === 'monthly' ? 'selected' : '' }}>Monthly</option>
+                                <option value="yearly" {{ old('billing_cycle') === 'yearly' ? 'selected' : '' }}>Yearly</option>
+                            </select>
+                        </x-field>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <x-input label="Amount" name="amount" type="number" step="0.01" min="0" value="{{ old('amount') }}" help="Leave blank to use the plan price. Use 0 for a free activation." />
+                        <x-field label="Payment method" name="payment_method" required>
+                            <select name="payment_method" class="input" required>
+                                @foreach (['cash' => 'Cash', 'upi' => 'UPI', 'bank_transfer' => 'Bank transfer', 'cheque' => 'Cheque', 'manual' => 'Manual'] as $value => $label)
+                                    <option value="{{ $value }}" {{ old('payment_method', 'cash') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </x-field>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-3">
+                        <x-input label="Period start" name="period_start" type="date" value="{{ old('period_start') }}" help="Defaults to the day after the current expiry." />
+                        <x-input label="Invoice ref" name="invoice_ref" value="{{ old('invoice_ref') }}" />
+                        <x-input label="Note" name="notes" value="{{ old('notes') }}" />
+                    </div>
+
+                    <label class="flex items-center gap-2 text-sm text-ink-600 dark:text-ink-300">
+                        <input type="checkbox" name="record_expense" value="1" @checked(old('record_expense', true)) class="size-4 rounded border-ink-300 text-gold-500 focus:ring-gold-500">
+                        Record gym expense
+                    </label>
+
+                    <div class="border-t border-ink-100 pt-4 dark:border-ink-800">
+                        <x-button type="submit" size="sm">
+                            <x-icon name="banknotes" class="size-4" />
+                            Activate plan
+                        </x-button>
+                    </div>
+                </form>
+            </div>
+        </x-card>
+    @endif
 
     <x-card :padding="false" class="mt-6">
         <div class="border-b border-ink-100 p-4 dark:border-ink-800">

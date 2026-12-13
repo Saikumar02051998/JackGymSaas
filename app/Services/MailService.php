@@ -26,7 +26,12 @@ class MailService
         };
 
         if (in_array($mailer, ['log', 'array', 'sendmail'], true) || empty(config('mail.from.address'))) {
-            $logOtp('info', 'Mail not configured, OTP logged instead of sent');
+            // A code in a log file is a leak. Keep it only for local testing.
+            if (app()->environment('local')) {
+                $logOtp('info', 'Mail not configured, OTP logged for local use only');
+            } else {
+                Log::channel(self::OTP_LOG_CHANNEL)->warning("Mail is not configured. OTP not sent for {$user->email} ({$purpose}).");
+            }
 
             return false;
         }
@@ -36,7 +41,7 @@ class MailService
 
             return true;
         } catch (\Throwable $e) {
-            $logOtp('error', $e->getMessage());
+            Log::channel(self::OTP_LOG_CHANNEL)->error("OTP mail failed for {$user->email}: {$e->getMessage()}");
 
             return false;
         }

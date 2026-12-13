@@ -9,7 +9,7 @@ class AuditController extends Controller
 {
     public function index(Request $request)
     {
-        $query = AuditLog::with('user');
+        $query = AuditLog::with('user')->where('gym_id', current_gym()?->id);
 
         if ($request->filled('module') && $request->input('module') !== 'all') {
             $query->where('module', $request->input('module'));
@@ -29,7 +29,7 @@ class AuditController extends Controller
 
         $logs = $query->orderByDesc('created_at')->paginate(30)->withQueryString();
 
-        $modules = AuditLog::distinct()->orderBy('module')->pluck('module');
+        $modules = AuditLog::where('gym_id', current_gym()?->id)->distinct()->orderBy('module')->pluck('module');
 
         return view('audit.index', compact('logs', 'modules'));
     }

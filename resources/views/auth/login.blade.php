@@ -83,11 +83,11 @@
                     @csrf
                     <div class="card-body space-y-5">
                         <div>
-                            <label for="email" class="label">Email or Phone</label>
+                            <label for="email" class="label">Email</label>
                             <div class="relative">
                                 <x-icon name="mail" class="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-400" />
-                                <input type="text" id="email" name="email" value="{{ old('email') }}"
-                                       class="input !pl-10" placeholder="owner@jackgym.test or phone number"
+                                <input type="email" id="email" name="email" value="{{ old('email') }}"
+                                       class="input !pl-10" placeholder="owner@jackgym.test"
                                        autocomplete="username" autofocus required>
                             </div>
                             @error('email')

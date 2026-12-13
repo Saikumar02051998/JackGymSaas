@@ -3,6 +3,10 @@
     description="Manage member invoices."
     :breadcrumbs="[['label' => 'Invoices']]">
 
+    <x-slot name="actions">
+        <x-export-dropdown module="invoices" :filters="request()->only(['status', 'search'])" />
+    </x-slot>
+
     <div class="grid gap-4 sm:grid-cols-3">
         <x-stat label="Total Invoiced" :value="money($summary['total'])" icon="document-text" />
         <x-stat label="Collected" :value="money($summary['paid'])" icon="check-badge" positive />

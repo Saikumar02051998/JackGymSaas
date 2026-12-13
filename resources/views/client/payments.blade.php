@@ -3,6 +3,10 @@
     description="Your payment history and outstanding dues."
     :breadcrumbs="[['label' => 'My Payments']]">
 
+    <x-slot name="actions">
+        <x-export-dropdown module="payments" client />
+    </x-slot>
+
     <div class="grid grid-cols-2 gap-4 lg:grid-cols-3">
         <x-stat label="Total Paid" :value="money($stats['total_paid'])" icon="banknotes" />
         <x-stat label="Payments Made" :value="$stats['payments_count']" icon="check-badge" />
@@ -34,9 +38,14 @@
                                 <td class="px-5 py-3 text-ink-600 dark:text-ink-300">{{ \Carbon\Carbon::parse($payment->payment_date)->format('d M Y') }}</td>
                                 <td class="px-5 py-3">{{ $payment->plan?->name ?? '—' }}</td>
                                 <td class="px-5 py-3 capitalize">{{ $payment->payment_method }}</td>
-                                <td class="px-5 py-3 text-right font-semibold text-ink-900 dark:text-white">{{ money($payment->final_amount) }}</td>
+                                <td class="px-5 py-3 text-right font-semibold text-ink-900 dark:text-white">
+                                    {{ money($payment->final_amount) }}
+                                    @if (($payment->refunded_net ?? 0) > 0)
+                                        <p class="text-xs font-normal text-purple-500">-{{ money($payment->refunded_net) }} refunded</p>
+                                    @endif
+                                </td>
                                 <td class="px-5 py-3">
-                                    <x-badge :color="match($payment->status) { 'success' => 'green', 'pending' => 'amber', 'processing' => 'blue', 'failed' => 'red', 'refunded', 'partially_refunded' => 'purple', default => 'gray' }">{{ ucfirst(str_replace('_', ' ', $payment->status)) }}</x-badge>
+                                    <x-payment-status :status="$payment->status" />
                                 </td>
                                 <td class="px-5 py-3">
                                     @if ($payment->invoice)

@@ -10,6 +10,7 @@
                 Add Lead
             </x-button>
         @endif
+        <x-export-dropdown module="leads" :filters="request()->only(['status', 'search'])" />
     </x-slot>
 
     <div class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">

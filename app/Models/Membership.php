@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\MoneyCalculator;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -52,5 +53,15 @@ class Membership extends Model
     public function getDaysRemainingAttribute(): int
     {
         return (int) Carbon::parse($this->end_date)->diffInDays(now()->toDateString(), false);
+    }
+
+    public function getPaidAmountAttribute(): float
+    {
+        return app(MoneyCalculator::class)->paidForMembership($this);
+    }
+
+    public function getOutstandingAmountAttribute(): float
+    {
+        return app(MoneyCalculator::class)->outstanding($this);
     }
 }

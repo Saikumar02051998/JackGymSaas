@@ -11,17 +11,16 @@
                 <x-icon name="search" class="size-4" />
                 Run Report
             </x-button>
-            <x-button href="{{ route('reports.export', array_merge(['type' => 'finance'], request()->only(['from', 'to']))) }}" variant="outline">
-                <x-icon name="download" class="size-4" />
-                Export
-            </x-button>
+            <x-export-dropdown module="finance" :filters="request()->only(['from', 'to'])" size="md" />
         </form>
     </x-card>
 
-    <div class="mt-6 grid gap-4 sm:grid-cols-3">
-        <x-stat label="Revenue" :value="money($revenue['total_revenue'])" icon="trending-up" positive />
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <x-stat label="Gross Revenue" :value="money($revenue['gross_revenue'])" icon="banknotes" positive />
+        <x-stat label="Refunds" :value="money($revenue['refunds'])" icon="trending-down" />
+        <x-stat label="Net Revenue" :value="money($revenue['total_revenue'])" icon="trending-up" positive />
         <x-stat label="Expenses" :value="money($expenses['total_expenses'])" icon="trending-down" />
-        <x-stat label="Net Profit" :value="money($net)" icon="banknotes" :positive="$net >= 0" />
+        <x-stat label="Net Profit" :value="money($net)" icon="check-badge" :positive="$net >= 0" />
     </div>
 
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
@@ -34,7 +33,15 @@
                     </div>
                 @endforeach
                 <div class="flex justify-between border-t border-ink-100 pt-3 dark:border-ink-800">
-                    <dt class="font-medium text-ink-600 dark:text-ink-300">Total ({!! $revenue['payment_count'] !!} payments)</dt>
+                    <dt class="text-ink-500 dark:text-ink-400">Refunds</dt>
+                    <dd class="font-semibold text-red-500">-{{ money($revenue['refunds']) }}</dd>
+                </div>
+                <div class="flex justify-between">
+                    <dt class="text-ink-500 dark:text-ink-400">Advance fee kept</dt>
+                    <dd class="font-semibold text-ink-900 dark:text-white">{{ money($revenue['advance_kept']) }}</dd>
+                </div>
+                <div class="flex justify-between border-t border-ink-100 pt-3 dark:border-ink-800">
+                    <dt class="font-medium text-ink-600 dark:text-ink-300">Net total ({!! $revenue['payment_count'] !!} payments)</dt>
                     <dd class="text-lg font-bold text-ink-900 dark:text-white">{{ money($revenue['total_revenue']) }}</dd>
                 </div>
             </dl>
@@ -69,6 +76,7 @@
                                 <th class="px-5 py-3 font-semibold">Client</th>
                                 <th class="px-5 py-3 font-semibold">Date</th>
                                 <th class="px-5 py-3 text-right font-semibold">Amount</th>
+                                <th class="px-5 py-3 text-right font-semibold">Refunded</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-ink-100 dark:divide-ink-800">
@@ -78,6 +86,7 @@
                                     <td class="px-5 py-3 text-ink-600 dark:text-ink-300">{{ $payment->client?->display_name ?? 'Deleted client' }}</td>
                                     <td class="px-5 py-3 text-ink-600 dark:text-ink-300">{{ \Carbon\Carbon::parse($payment->payment_date)->format('d M') }}</td>
                                     <td class="px-5 py-3 text-right font-bold text-ink-900 dark:text-white">{{ money($payment->final_amount) }}</td>
+                                    <td class="px-5 py-3 text-right text-ink-600 dark:text-ink-300">{{ ($payment->refunded_net ?? 0) > 0 ? money($payment->refunded_net) : '—' }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

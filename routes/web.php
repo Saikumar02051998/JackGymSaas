@@ -9,6 +9,7 @@ use App\Http\Controllers\Client\AppointmentController as ClientAppointmentContro
 use App\Http\Controllers\Client\AttendanceController as ClientAttendanceController;
 use App\Http\Controllers\Client\DashboardController as ClientDashboardController;
 use App\Http\Controllers\Client\DietController as ClientDietController;
+use App\Http\Controllers\Client\ExportController as ClientExportController;
 use App\Http\Controllers\Client\InvoiceController as ClientInvoiceController;
 use App\Http\Controllers\Client\MembershipController as ClientMembershipController;
 use App\Http\Controllers\Client\PaymentController as ClientPaymentController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DietController;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FollowupController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\InvoiceController;
@@ -75,6 +77,10 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/verify-email', [AuthController::class, 'showVerification'])->name('verification.notice');
+    Route::post('/verify-email', [AuthController::class, 'verifyCurrentEmail'])->name('verification.verify')->middleware('throttle:10,1');
+    Route::post('/verify-email/resend', [AuthController::class, 'resendCurrentVerification'])->name('verification.resend')->middleware('throttle:5,1');
+
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
 
@@ -106,6 +112,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/payments/verify', [ClientPaymentController::class, 'verify'])->name('payments.verify');
         Route::get('/invoices', [ClientInvoiceController::class, 'index'])->name('invoices');
         Route::get('/invoices/{invoice}', [ClientInvoiceController::class, 'show'])->name('invoices.show');
+        Route::get('/exports/{module}/{format}', [ClientExportController::class, 'download'])->name('exports.download');
         Route::get('/support', [ClientSupportController::class, 'index'])->name('support');
         Route::post('/support', [ClientSupportController::class, 'store'])->name('support.store');
         Route::get('/support/{ticket}', [ClientSupportController::class, 'show'])->name('support.show');
@@ -116,7 +123,6 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('clients')->name('clients.')->middleware('permission:clients.view')->group(function () {
         Route::get('/', [ClientController::class, 'index'])->name('index');
-        Route::get('/export', [ClientController::class, 'export'])->name('export');
         Route::middleware('permission:clients.create')->group(function () {
             Route::get('/create', [ClientController::class, 'create'])->name('create');
             Route::post('/', [ClientController::class, 'store'])->name('store');
@@ -252,7 +258,6 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('payments')->name('payments.')->middleware('permission:payments.view')->group(function () {
         Route::get('/', [PaymentController::class, 'index'])->name('index');
-        Route::get('/export', [PaymentController::class, 'export'])->name('export');
         Route::middleware('permission:payments.create')->group(function () {
             Route::get('/create', [PaymentController::class, 'create'])->name('create');
             Route::post('/', [PaymentController::class, 'store'])->name('store');
@@ -275,7 +280,6 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('expenses')->name('expenses.')->middleware('permission:expenses.view')->group(function () {
         Route::get('/', [ExpenseController::class, 'index'])->name('index');
-        Route::get('/export', [ExpenseController::class, 'export'])->name('export');
         Route::middleware('permission:expenses.create')->group(function () {
             Route::get('/create', [ExpenseController::class, 'create'])->name('create');
             Route::post('/', [ExpenseController::class, 'store'])->name('store');
@@ -289,8 +293,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/finance', [ReportController::class, 'finance'])->name('finance');
         Route::get('/staff', [ReportController::class, 'staff'])->name('staff');
         Route::get('/leads', [ReportController::class, 'leads'])->name('leads');
-        Route::get('/export', [ReportController::class, 'export'])->name('export');
     });
+
+    Route::get('/exports/{module}/{format}', [ExportController::class, 'download'])->name('exports.download');
 
     Route::prefix('workouts')->name('workouts.')->middleware('permission:workouts.manage')->group(function () {
         Route::get('/', [WorkoutController::class, 'index'])->name('index');
@@ -407,6 +412,8 @@ if (is_saas()) {
             Route::get('/', [SaasGymController::class, 'index'])->name('index');
             Route::get('/{gym}', [SaasGymController::class, 'show'])->name('show');
             Route::post('/{gym}/status', [SaasGymController::class, 'toggleStatus'])->name('status');
+            Route::post('/{gym}/extend-trial', [SaasGymController::class, 'extendTrial'])->name('extend-trial');
+            Route::post('/{gym}/activate', [SaasGymController::class, 'activate'])->name('activate');
             Route::post('/{gym}/owner-password', [SaasGymController::class, 'resetOwnerPassword'])->name('owner-password');
         });
 

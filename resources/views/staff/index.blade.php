@@ -10,6 +10,7 @@
                 Add Staff
             </x-button>
         @endif
+        <x-export-dropdown module="staff" :filters="request()->only(['search'])" />
     </x-slot>
 
     <x-card :padding="false">

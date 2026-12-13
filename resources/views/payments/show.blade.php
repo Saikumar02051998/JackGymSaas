@@ -15,7 +15,7 @@
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
                             <h2 class="text-xl font-bold text-ink-900 dark:text-white">{{ $payment->payment_no }}</h2>
-                            <x-badge :color="match($payment->status) { 'success' => 'green', 'pending' => 'amber', 'processing' => 'blue', 'failed' => 'red', 'refunded' => 'purple', 'partially_refunded' => 'amber', default => 'gray' }">{{ ucfirst(str_replace('_', ' ', $payment->status)) }}</x-badge>
+                            <x-payment-status :status="$payment->status" />
                         </div>
                         <p class="mt-0.5 text-sm text-ink-400">
                             {{ \Carbon\Carbon::parse($payment->payment_date)->format('d M Y') }} &middot; {{ ucfirst($payment->payment_method) }}{{ $payment->transaction_id ? ' &middot; ' . $payment->transaction_id : '' }}
@@ -54,6 +54,7 @@
                                 <tr class="border-b border-ink-100 text-xs uppercase tracking-wider text-ink-400 dark:border-ink-800">
                                     <th class="px-5 py-3 font-semibold">Type</th>
                                     <th class="px-5 py-3 font-semibold">Amount</th>
+                                    <th class="px-5 py-3 font-semibold">Advance kept</th>
                                     <th class="px-5 py-3 font-semibold">Status</th>
                                     <th class="px-5 py-3 font-semibold">Gateway</th>
                                     <th class="px-5 py-3 font-semibold">Reference</th>
@@ -65,6 +66,7 @@
                                     <tr>
                                         <td class="px-5 py-3 font-medium text-ink-900 dark:text-white">{{ ucfirst(str_replace('_', ' ', $transaction->transaction_type)) }}</td>
                                         <td class="px-5 py-3">{{ money($transaction->amount) }}</td>
+                                        <td class="px-5 py-3">{{ $transaction->advance_fee > 0 ? money($transaction->advance_fee) : '—' }}</td>
                                         <td class="px-5 py-3">
                                             <x-badge :color="in_array($transaction->status, ['success', 'authorized', 'captured']) ? 'green' : ($transaction->status === 'failed' ? 'red' : 'amber')">{{ ucfirst($transaction->status) }}</x-badge>
                                         </td>
@@ -124,10 +126,12 @@
             @endif
 
             @if (can_manage('payments.refund') && in_array($payment->status, ['success', 'partially_refunded']))
+                @php $refundable = app(\App\Services\MoneyCalculator::class)->refundable($payment); @endphp
                 <x-card title="Refund Payment">
                     <form method="POST" action="{{ route('payments.refund', $payment) }}" data-ajax class="space-y-3">
                         @csrf
-                        <x-input label="Amount" type="number" step="0.01" min="0.01" name="amount" value="{{ old('amount', $payment->final_amount) }}" help="Max {{ money($payment->final_amount) }}" />
+                        <x-input label="Refund amount" type="number" step="0.01" min="0.01" name="amount" value="{{ old('amount', $refundable) }}" help="Max {{ money($refundable) }}" />
+                        <x-input label="Advance fee to keep" type="number" step="0.01" min="0" name="advance_fee" value="{{ old('advance_fee', 0) }}" help="This part is not paid back. It stays with the gym." />
                         <x-field label="Notes" name="notes">
                             <textarea name="notes" rows="2" class="input">{{ old('notes') }}</textarea>
                         </x-field>

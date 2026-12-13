@@ -50,7 +50,7 @@
     @if ($flash)
         <script>
             window.addEventListener('DOMContentLoaded', () => {
-                setTimeout(() => window.toast?.({!! json_encode($flash['message']) !!}, {!! json_encode($flash['type']) !!}), 60);
+                setTimeout(() => window.toast?.({!! json_encode($flash['message'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}, {!! json_encode($flash['type'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}), 60);
             });
         </script>
     @endif

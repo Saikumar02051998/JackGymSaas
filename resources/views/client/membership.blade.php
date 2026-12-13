@@ -33,11 +33,15 @@
                             <span class="font-semibold text-ink-900 dark:text-white">{{ money($active->final_amount) }}</span>
                         </div>
                         <div class="flex items-center justify-between">
+                            <span class="text-ink-400">Paid</span>
+                            <span class="font-semibold text-emerald-600 dark:text-emerald-400">{{ money($active->paid_amount) }}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
                             <span class="text-ink-400">Payment</span>
                             @if (($active->plan?->name ?? '') === 'Free Trial')
                                 <x-badge color="green">Free</x-badge>
                             @else
-                                <x-badge :color="match($active->payment_status) { 'paid' => 'green', 'partial' => 'amber', 'pending' => 'blue', default => 'gray' }">{{ ucfirst(str_replace('_', ' ', $active->payment_status)) }}</x-badge>
+                                <x-payment-status :status="$active->payment_status" />
                             @endif
                         </div>
                         <div class="flex items-center justify-between">
