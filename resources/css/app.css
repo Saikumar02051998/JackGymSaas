@@ -53,31 +53,6 @@
         scroll-behavior: smooth;
     }
 
-    /* Chrome paints autofilled fields white. Keep the theme colour instead,
-       so the eye icon stays visible. */
-    input:-webkit-autofill,
-    input:-webkit-autofill:hover,
-    input:-webkit-autofill:focus,
-    textarea:-webkit-autofill,
-    select:-webkit-autofill {
-        -webkit-text-fill-color: var(--color-ink-900);
-        -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
-        box-shadow: 0 0 0 1000px #ffffff inset;
-        caret-color: var(--color-ink-900);
-        transition: background-color 9999s ease-out 0s;
-    }
-
-    .dark input:-webkit-autofill,
-    .dark input:-webkit-autofill:hover,
-    .dark input:-webkit-autofill:focus,
-    .dark textarea:-webkit-autofill,
-    .dark select:-webkit-autofill {
-        -webkit-text-fill-color: var(--color-ink-100);
-        -webkit-box-shadow: 0 0 0 1000px var(--color-night-900) inset;
-        box-shadow: 0 0 0 1000px var(--color-night-900) inset;
-        caret-color: var(--color-ink-100);
-    }
-
     /* ===== Scrollbar theme ===== */
     * {
         scrollbar-width: thin;
@@ -548,5 +523,105 @@
     .print-sheet a {
         color: inherit !important;
         text-decoration: none !important;
+    }
+}
+
+/* Autofill: Chrome, Edge and Safari paint their own colours on filled fields,
+   so the value can turn white on white. These rules sit outside every layer
+   and use !important so they always win, in light and in dark theme. */
+input:autofill,
+input:-webkit-autofill,
+textarea:autofill,
+textarea:-webkit-autofill,
+select:autofill,
+select:-webkit-autofill {
+    -webkit-text-fill-color: var(--color-ink-900) !important;
+    caret-color: var(--color-ink-900) !important;
+    -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+    box-shadow: 0 0 0 1000px #ffffff inset !important;
+    transition: background-color 9999s ease-out 0s !important;
+}
+
+.dark input:autofill,
+.dark input:-webkit-autofill,
+.dark textarea:autofill,
+.dark textarea:-webkit-autofill,
+.dark select:autofill,
+.dark select:-webkit-autofill {
+    -webkit-text-fill-color: var(--color-ink-100) !important;
+    caret-color: var(--color-ink-100) !important;
+    -webkit-box-shadow: 0 0 0 1000px var(--color-night-900) inset !important;
+    box-shadow: 0 0 0 1000px var(--color-night-900) inset !important;
+}
+
+input:autofill:hover,
+input:autofill:focus,
+textarea:autofill:hover,
+textarea:autofill:focus,
+select:autofill:hover,
+select:autofill:focus,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--color-ink-900) !important;
+    -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+    box-shadow: 0 0 0 1000px #ffffff inset !important;
+}
+
+.dark input:autofill:hover,
+.dark input:autofill:focus,
+.dark textarea:autofill:hover,
+.dark textarea:autofill:focus,
+.dark select:autofill:hover,
+.dark select:autofill:focus,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark textarea:-webkit-autofill:hover,
+.dark textarea:-webkit-autofill:focus,
+.dark select:-webkit-autofill:hover,
+.dark select:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--color-ink-100) !important;
+    -webkit-box-shadow: 0 0 0 1000px var(--color-night-900) inset !important;
+    box-shadow: 0 0 0 1000px var(--color-night-900) inset !important;
+}
+
+/* Public landing page: faint dot grid, gold glow and a small reveal on scroll.
+   The reveal class is added by script, so the page still works without JS. */
+.landing-grid {
+    background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.09) 1px, transparent 0);
+    background-size: 26px 26px;
+}
+
+.landing-glow {
+    background: radial-gradient(circle, rgb(222 188 64 / 0.2) 0%, rgb(222 188 64 / 0.06) 45%, transparent 70%);
+    filter: blur(6px);
+}
+
+.landing-anim .landing-reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+        opacity 0.6s cubic-bezier(0.22, 0.61, 0.36, 1),
+        transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.landing-anim .landing-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+.landing-anim .landing-reveal[data-delay="1"] {
+    transition-delay: 0.1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-anim .landing-reveal,
+    .landing-anim .landing-reveal.is-visible {
+        opacity: 1;
+        transform: none;
+        transition: none;
     }
 }

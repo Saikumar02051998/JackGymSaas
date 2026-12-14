@@ -13,7 +13,7 @@
 @endphp
 
 <div x-show="mobileOpen" x-cloak
-     class="fixed inset-0 z-50 lg:hidden"
+     class="fixed inset-0 z-50 xl:hidden"
      x-transition:enter="transition ease-out duration-200"
      x-transition:enter-start="opacity-0"
      x-transition:enter-end="opacity-100"

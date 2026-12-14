@@ -39,7 +39,7 @@ $notifications = auth()->user()->notifications()->latest()->limit(8)->get();
 
     <x-toast-container />
 
-    <div class="min-h-screen lg:flex">
+    <div class="min-h-screen xl:flex">
         @if ($user->isClient())
             <x-app.mobile-header :unread-count="$unreadCount" />
             <x-app.sidebar-mobile :menu="$menu" />
@@ -50,7 +50,7 @@ $notifications = auth()->user()->notifications()->latest()->limit(8)->get();
             <x-app.sidebar :menu="$menu" />
         @endif
 
-        <div class="flex min-h-screen flex-1 flex-col lg:pl-72">
+        <div class="flex min-h-screen min-w-0 flex-1 flex-col xl:pl-72">
             <x-app.topbar :unread-count="$unreadCount" :notifications="$notifications" />
 
             <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8" data-spa-main>

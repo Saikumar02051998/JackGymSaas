@@ -14,7 +14,7 @@
     $brandLogo = logo_url($brandLogo);
 @endphp
 
-<header class="sticky top-0 z-30 hidden h-16 items-center gap-3 border-b border-ink-200 bg-white/80 px-4 backdrop-blur-lg dark:border-ink-800 dark:bg-night-900/80 sm:px-6 lg:flex">
+<header class="sticky top-0 z-30 hidden h-16 items-center gap-3 border-b border-ink-200 bg-white/80 px-4 backdrop-blur-lg dark:border-ink-800 dark:bg-night-900/80 sm:px-6 xl:flex">
     <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-2.5">
         @if ($brandLogo)
             <img src="{{ $brandLogo }}" alt="{{ $brandName }}" class="size-9 shrink-0 rounded-xl object-cover">

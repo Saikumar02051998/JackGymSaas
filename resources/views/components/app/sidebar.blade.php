@@ -12,7 +12,7 @@
     $brandLogo = logo_url($brandLogo);
 @endphp
 
-<aside class="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-ink-200 bg-white dark:border-ink-800 dark:bg-night-900 lg:flex">
+<aside class="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-ink-200 bg-white dark:border-ink-800 dark:bg-night-900 xl:flex">
     <div class="flex h-16 items-center gap-3 border-b border-ink-100 px-6 dark:border-ink-800">
         @if ($brandLogo)
             <img src="{{ $brandLogo }}" alt="{{ $brandName }}" class="size-9 rounded-xl object-cover">

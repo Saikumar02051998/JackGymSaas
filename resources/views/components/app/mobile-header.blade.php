@@ -14,7 +14,7 @@
     $brandLogo = logo_url($brandLogo);
 @endphp
 
-<header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-ink-200 bg-white/80 px-4 backdrop-blur-lg dark:border-ink-800 dark:bg-night-900/80 lg:hidden">
+<header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-ink-200 bg-white/80 px-4 backdrop-blur-lg dark:border-ink-800 dark:bg-night-900/80 xl:hidden">
     <button @click="mobileOpen = true" class="rounded-lg p-2 text-ink-500 hover:bg-ink-100 dark:hover:bg-ink-800">
         <x-icon name="menu" class="size-6" />
     </button>
